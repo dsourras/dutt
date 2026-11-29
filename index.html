@@ -218,6 +218,113 @@
       flex: 0 0 auto;
     }
 
+    .nav-menu-toggle {
+      display: none;
+    }
+
+    .nav-menu-toggle,
+    .mobile-menu-close {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .nav-menu-toggle:focus-visible,
+    .mobile-menu-close:focus-visible,
+    .mobile-menu-links a:focus-visible {
+      outline: 2px solid #ffd400;
+      outline-offset: 3px;
+    }
+
+    .mobile-menu {
+      position: fixed;
+      inset: 0 0 0 auto;
+      margin: 0;
+      padding: 0;
+      width: min(360px, calc(100% - 32px));
+      max-width: none;
+      height: 100vh;
+      height: 100dvh;
+      max-height: none;
+      border: 0;
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      background: #101112;
+      color: var(--text);
+      overflow: auto;
+      overscroll-behavior: contain;
+      letter-spacing: 0;
+    }
+
+    .mobile-menu[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mobile-menu::backdrop {
+      background: rgba(0, 0, 0, 0.65);
+    }
+
+    .mobile-menu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: max(16px, env(safe-area-inset-top)) 20px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mobile-menu-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
+    .mobile-menu-close {
+      display: inline-flex;
+    }
+
+    .mobile-menu-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 16px max(24px, env(safe-area-inset-bottom));
+    }
+
+    .mobile-menu-links a {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      padding: 12px;
+      border-radius: 6px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .mobile-menu-links a:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mobile-menu-links [data-i18n="businessSignup"] {
+      margin-top: 12px;
+      background: #ffd400;
+      color: #111;
+      font-weight: 700;
+    }
+
+    html.mobile-menu-open,
+    html.mobile-menu-open body {
+      overflow: hidden;
+    }
+
     .lang-switcher {
       display: inline-flex;
       align-items: center;
@@ -1483,7 +1590,7 @@
 
     @media (max-width: 900px) {
       .nav-inner {
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: auto minmax(0, 1fr) auto;
       }
 
       .nav-links {
@@ -1498,6 +1605,13 @@
 
       .nav-right {
         grid-column: 2;
+        justify-self: end;
+      }
+
+      .nav-menu-toggle {
+        display: inline-flex;
+        grid-column: 3;
+        grid-row: 1;
       }
 
       .brand img {
@@ -1833,8 +1947,23 @@
         </div>
         <a href="#drivers" class="btn btn-secondary" data-i18n="navSignup">Driver signup</a>
       </div>
+      <button class="nav-menu-toggle" type="button" aria-label="Open menu" data-i18n-aria-label="navOpenMenu" aria-controls="mobile-navigation" aria-expanded="false" title="Open menu">
+        <!-- Lucide menu icon; license: licenses/lucide.txt -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>
+      </button>
     </div>
   </nav>
+
+  <dialog class="mobile-menu" id="mobile-navigation" aria-labelledby="mobile-menu-title">
+    <div class="mobile-menu-header">
+      <h2 id="mobile-menu-title" data-i18n="navMenu">Menu</h2>
+      <button class="mobile-menu-close" type="button" aria-label="Close menu" data-i18n-aria-label="navCloseMenu" title="Close menu" autofocus>
+        <!-- Lucide x icon; license: licenses/lucide.txt -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <nav class="mobile-menu-links" aria-labelledby="mobile-menu-title"></nav>
+  </dialog>
 
   <main class="wrap">
     <section class="hero">
@@ -2345,8 +2474,60 @@
 
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
+    const menuToggle = document.querySelector(".nav-menu-toggle");
+    const mobileMenu = document.querySelector("#mobile-navigation");
+    const mobileMenuLinks = mobileMenu.querySelector(".mobile-menu-links");
+    const mobileLayout = window.matchMedia("(max-width: 900px)");
+    // Reuse desktop destinations and translation keys so both menus stay in sync.
+    document.querySelectorAll(".nav-links a, .nav-business-signup, .nav-right > a").forEach((link) => {
+      const copy = link.cloneNode(true);
+      copy.removeAttribute("class");
+      mobileMenuLinks.append(copy);
+    });
+    menuToggle.addEventListener("click", () => {
+      if (!mobileLayout.matches || mobileMenu.open) return;
+      mobileMenu.showModal();
+      menuToggle.setAttribute("aria-expanded", "true");
+      document.documentElement.classList.add("mobile-menu-open");
+    });
+    mobileMenu.querySelector(".mobile-menu-close").addEventListener("click", () => mobileMenu.close());
+    mobileMenu.addEventListener("close", () => {
+      menuToggle.setAttribute("aria-expanded", "false");
+      document.documentElement.classList.remove("mobile-menu-open");
+    });
+    mobileMenu.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab") return;
+      const first = mobileMenu.querySelector(".mobile-menu-close");
+      const last = mobileMenuLinks.lastElementChild;
+      if (event.shiftKey && document.activeElement === first && last) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+    mobileMenu.addEventListener("click", (event) => {
+      if (event.target.closest("a")) {
+        mobileMenu.close();
+      } else if (event.target === mobileMenu) {
+        const bounds = mobileMenu.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) mobileMenu.close();
+      }
+    });
+    mobileLayout.addEventListener("change", () => {
+      if (!mobileLayout.matches && mobileMenu.open) {
+        mobileMenu.close();
+        document.querySelector(".brand").focus();
+      }
+    });
+    window.addEventListener("pagehide", () => { if (mobileMenu.open) mobileMenu.close(); });
+
     const translations = {
       en: {
+        navMenu: "Menu",
+        navOpenMenu: "Open menu",
+        navCloseMenu: "Close menu",
         navFeatures: "Features",
         navEshops: "E-shops",
         navApps: "Apps",
@@ -2524,6 +2705,9 @@
         footerLink8: "Legal document archive"
       },
       el: {
+        navMenu: "Μενού",
+        navOpenMenu: "Άνοιγμα μενού",
+        navCloseMenu: "Κλείσιμο μενού",
         navFeatures: "Χαρακτηριστικά",
         navEshops: "E-shops",
         navApps: "Εφαρμογές",
@@ -2718,6 +2902,14 @@
         const key = el.getAttribute("data-i18n-placeholder");
         if (dict[key] !== undefined) {
           el.setAttribute("placeholder", dict[key]);
+        }
+      });
+
+      document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+        const label = dict[el.getAttribute("data-i18n-aria-label")];
+        if (label) {
+          el.setAttribute("aria-label", label);
+          el.setAttribute("title", label);
         }
       });
 
