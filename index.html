@@ -144,10 +144,11 @@
     }
 
     .nav-inner {
+      width: min(1440px, calc(100% - 32px));
       min-height: var(--nav-height);
-      display: flex;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
       align-items: center;
-      justify-content: space-between;
       gap: 16px;
     }
 
@@ -165,6 +166,7 @@
 
     .nav-links {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: center;
       gap: 8px;
@@ -183,6 +185,30 @@
     .nav-links a:hover {
       color: var(--text);
       background: rgba(255,255,255,0.06);
+    }
+
+    .nav-business-signup {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 16px;
+      border: 1px solid #ffd400;
+      border-radius: 8px;
+      background: #ffd400;
+      color: #111;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .nav-business-signup:hover {
+      background: #ffe45c;
+    }
+
+    .nav-business-signup:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
     }
 
     .nav-right {
@@ -1426,9 +1452,52 @@
       }
     }
 
+    @media (max-width: 1350px) {
+      :root {
+        --nav-height: 128px;
+      }
+
+      .nav-inner {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        min-height: 0;
+        padding: 10px 0;
+        gap: 8px 16px;
+      }
+
+      .nav-links {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+
+      .nav-business-signup {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+      }
+
+      .nav-right {
+        grid-column: 3;
+        grid-row: 1;
+      }
+    }
+
     @media (max-width: 900px) {
+      .nav-inner {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+
       .nav-links {
         display: none;
+      }
+
+      .nav-business-signup {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: stretch;
+      }
+
+      .nav-right {
+        grid-column: 2;
       }
 
       .brand img {
@@ -1754,6 +1823,8 @@
         <a href="#investors" data-i18n="navInvestors">Investors</a>
         <a href="#contact" data-i18n="navContact">Contact</a>
       </div>
+
+      <a href="business/" class="nav-business-signup" data-i18n="businessSignup">Business registration</a>
 
       <div class="nav-right">
         <div class="lang-switcher" aria-label="Language switcher">
