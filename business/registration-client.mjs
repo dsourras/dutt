@@ -19,11 +19,13 @@ export function registrationPayload(input) {
 }
 export class RegistrationApi {
   constructor({ endpoint, fetcher = globalThis.fetch.bind(globalThis) }) { this.endpoint = endpoint; this.fetcher = fetcher; }
-  async post(body, token) {
+  async post(body, token, protectionToken) {
     const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 25000);
     try {
       const response = await this.fetcher(this.endpoint, { method: 'POST', redirect: 'error', cache: 'no-store', credentials: 'omit',
-        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body), signal: controller.signal });
+        headers: { 'Content-Type': 'application/json', 'X-Dutt-Registration-Protocol': 'appcheck-v1',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(protectionToken ? { 'X-Firebase-AppCheck': protectionToken } : {}) }, body: JSON.stringify(body), signal: controller.signal });
       const raw = await response.text();
       if (raw.length > 32768) throw new Error('oversized_response');
       const result = JSON.parse(raw);
@@ -40,10 +42,12 @@ export class RegistrationApi {
   }
   async available() {
     const result = await this.post({ action: 'website_business_registration_availability' });
-    if (typeof result.available !== 'boolean') throw new RegistrationError('temporarily_unavailable');
-    return result.available;
+    if (typeof result.available !== 'boolean' || result.available &&
+        (typeof result.appCheckSiteKey !== 'string' || !/^[A-Za-z0-9_-]{20,200}$/.test(result.appCheckSiteKey) ||
+        !['recaptcha_v3', 'recaptcha_enterprise'].includes(result.appCheckProvider))) throw new RegistrationError('temporarily_unavailable');
+    return result;
   }
-  register(pending, token) { return this.post({ action: 'register_website_business_customer', idempotencyKey: pending.key, payload: pending.payload }, token); }
+  register(pending, token, protectionToken) { return this.post({ action: 'register_website_business_customer', idempotencyKey: pending.key, payload: pending.payload }, token, protectionToken); }
 }
 const STORAGE_KEY = 'dutt-business-registration-v1';
 export class RegistrationFlow {
@@ -73,8 +77,17 @@ export class RegistrationFlow {
     try {
       const payload = this.pending?.payload ?? registrationPayload(input);
       if (this.ownerEmail && payload.email !== this.ownerEmail) throw new RegistrationError('account_mismatch');
-      if (!await this.api.available()) throw new RegistrationError('business_registration_not_enabled');
+      const config = await this.api.available();
+      if (config?.available !== true) throw new RegistrationError('business_registration_not_enabled');
+      if (typeof config.appCheckSiteKey !== 'string' || !/^[A-Za-z0-9_-]{20,200}$/.test(config.appCheckSiteKey) ||
+          !['recaptcha_v3', 'recaptcha_enterprise'].includes(config.appCheckProvider)) throw new RegistrationError('business_protection_required');
       const auth = await this.authFactory();
+      let protectionToken;
+      try {
+        await auth.protect(config.appCheckSiteKey, config.appCheckProvider);
+        protectionToken = await auth.protectionToken();
+        if (typeof protectionToken !== 'string' || !protectionToken || protectionToken.length > 16384) throw Error('invalid_protection');
+      } catch { throw new RegistrationError('business_protection_required'); }
       const current = await auth.current();
       if (current && (current.email?.toLowerCase() !== payload.email || this.ownerUid && this.ownerUid !== current.uid)) throw new RegistrationError('account_mismatch');
       if (!current && (typeof password !== 'string' || password.length < 8 || password.length > 4096)) throw new RegistrationError('invalid_password');
@@ -97,7 +110,7 @@ export class RegistrationFlow {
       this.pending.uid = owner.uid; this.persist();
       const token = await auth.token(owner);
       if (typeof token !== 'string' || !token) throw new RegistrationError('account_access_required');
-      const result = await this.api.register(this.pending, token);
+      const result = await this.api.register(this.pending, token, protectionToken);
       if (result.status !== 'registered' || result.customerUid !== owner.uid || !['pending_verification', 'ready'].includes(result.registrationState)) throw new RegistrationError('temporarily_unavailable', { ambiguous: true });
       this.pending = null; this.persist(); return result;
     } finally { this.busy = false; }

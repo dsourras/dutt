@@ -1,5 +1,5 @@
-import { WebsiteAccessApi, WebsiteAccessFlow, AccessError } from './access-client.mjs';
-import { registrationAuth } from './firebase-auth.mjs';
+import { WebsiteAccessApi, WebsiteAccessFlow, AccessError } from './access-client.mjs?v=web-registration-20261129';
+import { registrationAuth } from './firebase-auth.mjs?v=web-registration-20261129';
 import { attachBillingView } from './billing-view.mjs';
 const messages = {
   el: { incomingCharges: 'Εισερχόμενες χρεώσεις', title: 'Εταιρικός λογαριασμός', registration: 'Εγγραφή επιχείρησης', checking: 'Έλεγχος διαθεσιμότητας…', unavailable: 'Η πρόσβαση εταιρικών λογαριασμών δεν είναι διαθέσιμη αυτή τη στιγμή.',
@@ -11,6 +11,7 @@ const messages = {
     requestAccess: 'Αίτημα πρόσβασης', resend: 'Νέο αίτημα αποστολής', recheck: 'Νέος έλεγχος διαθεσιμότητας', privacy: 'Πολιτική απορρήτου', terms: 'Όροι χρήσης',
     pending: 'Σε αναμονή επαλήθευσης', ready: 'Επαληθευμένη εγγραφή', unapproved: 'Μη εγκεκριμένη πίστωση', active: 'Ενεργή πίστωση', suspended: 'Πίστωση σε αναστολή', revoked: 'Ανακλημένη πίστωση',
     legalName: 'Επωνυμία', afm: 'ΑΦΜ', uid: 'UID πελάτη', registrationState: 'Εγγραφή', creditState: 'Πίστωση', version: 'Έκδοση',
+    billingState: 'Μηνιαία τιμολόγηση', billingActive: 'Ενεργή', billingSuspended: 'Σε αναστολή',
     emailPending: 'Εκκρεμεί επαλήθευση email.', proofPending: 'Εκκρεμεί επιβεβαίωση πρόσβασης ιδιοκτήτη.', policyMissing: 'Δεν είναι διαθέσιμο επαληθευμένο κείμενο συνεργασίας.',
     policyChanged: 'Η πολιτική συνεργασίας άλλαξε. Απαιτείται νέος έλεγχος.', consentRecorded: 'Η συγκατάθεση συνεργασίας έχει καταγραφεί.', consentPending: 'Εκκρεμεί αποδοχή συνεργασίας.',
     requested: 'Το αίτημα καταχωρίστηκε. Εφόσον ο λογαριασμός είναι επιλέξιμος, θα λάβετε οδηγίες στο email του. Η παράδοση μηνύματος δεν επιβεβαιώνεται εδώ.',
@@ -30,6 +31,7 @@ const messages = {
     requestAccess: 'Request access', resend: 'New delivery request', recheck: 'Check availability again', privacy: 'Privacy policy', terms: 'Terms of use',
     pending: 'Pending verification', ready: 'Verified registration', unapproved: 'Credit not approved', active: 'Credit active', suspended: 'Credit suspended', revoked: 'Credit revoked',
     legalName: 'Legal name', afm: 'VAT number', uid: 'Customer UID', registrationState: 'Registration', creditState: 'Credit', version: 'Version',
+    billingState: 'Monthly invoicing', billingActive: 'Active', billingSuspended: 'Suspended',
     emailPending: 'Email verification is pending.', proofPending: 'Owner access confirmation is pending.', policyMissing: 'Verified collaboration terms are unavailable.',
     policyChanged: 'The collaboration policy changed. A new review is required.', consentRecorded: 'Collaboration consent is recorded.', consentPending: 'Collaboration acceptance is pending.',
     requested: 'Request recorded. If the account is eligible, instructions will be delivered to its email. Message delivery is not confirmed here.',
@@ -80,8 +82,12 @@ function render() {
   $('#recovery-fields').disabled = !enabled; $('#account-section').hidden = !account;
   $('#recheck-access').hidden = checking || busy || Boolean(flow.config?.available);
   $('#account-details').replaceChildren();
+  $('#consent-section').hidden = account?.billingBasis === 'business_registration';
   if (account) {
-    for (const [name, value] of [['legalName', account.legalName], ['afm', account.afm], ['uid', account.customerUid], ['email', account.email], ['registrationState', tr(account.registrationState === 'ready' ? 'ready' : 'pending')], ['creditState', tr(account.creditState)]]) {
+    const billing = account.billingBasis === 'business_registration'
+      ? ['billingState', tr(account.billingState === 'active' ? 'billingActive' : 'billingSuspended')]
+      : ['creditState', tr(account.creditState)];
+    for (const [name, value] of [['legalName', account.legalName], ['afm', account.afm], ['uid', account.customerUid], ['email', account.email], ['registrationState', tr(account.registrationState === 'ready' ? 'ready' : 'pending')], billing]) {
       const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = tr(name); dd.textContent = value; $('#account-details').append(dt, dd);
     }
     $('#verify-email').hidden = account.emailVerified; $('#verify-email').disabled = !enabled || Date.now() - verificationAt < 60000;

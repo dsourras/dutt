@@ -7,8 +7,9 @@ const payload = { legalName: 'Synthetic Workshop', contactName: 'Synthetic Owner
 function fixture({ current = null, available = true, register, create } = {}) {
   const data = new Map(), calls = { auth: 0, create: 0, register: [], availability: 0 };
   const storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key) };
-  const auth = { current: async () => current, create: async (email, password) => { calls.create++; current = create ? await create(email, password) : { uid: 'synthetic-owner', email }; return current; }, token: async () => 'synthetic-token' };
-  const api = { available: async () => { calls.availability++; return available; }, register: async (pending, token) => {
+  const auth = { current: async () => current, protect: async () => {}, protectionToken: async () => 'synthetic-appcheck',
+    create: async (email, password) => { calls.create++; current = create ? await create(email, password) : { uid: 'synthetic-owner', email }; return current; }, token: async () => 'synthetic-token' };
+  const api = { available: async () => { calls.availability++; return { available, appCheckSiteKey: 'synthetic_public_test_key_123456', appCheckProvider: 'recaptcha_enterprise' }; }, register: async (pending, token) => {
     calls.register.push({ pending: structuredClone(pending), token });
     return register ? register(pending) : { success: true, status: 'registered', customerUid: current.uid, registrationState: 'pending_verification' };
   } };
@@ -82,10 +83,11 @@ test('foreign UID malformed or unknown success never confirms registration', asy
 });
 test('HTTP contract has closed body bearer session and no credential data', async () => {
   const calls = [], api = new RegistrationApi({ endpoint: 'http://127.0.0.1/local', fetcher: async (url, options) => {
-    calls.push({ url, options }); return new Response(JSON.stringify({ success: true, available: true }), { status: 200 });
+    calls.push({ url, options }); return new Response(JSON.stringify({ success: true, available: true, appCheckSiteKey: 'synthetic_public_test_key_123456', appCheckProvider: 'recaptcha_enterprise' }), { status: 200 });
   } });
-  assert.equal(await api.available(), true); await api.register({ key: 'synthetic-key', payload }, 'synthetic-token');
+  assert.equal((await api.available()).available, true); await api.register({ key: 'synthetic-key', payload }, 'synthetic-token', 'synthetic-appcheck');
   assert.equal(calls[0].options.headers.Authorization, undefined); assert.equal(calls[1].options.headers.Authorization, 'Bearer synthetic-token');
+  assert.equal(calls[1].options.headers['X-Firebase-AppCheck'], 'synthetic-appcheck');
   assert.deepEqual(JSON.parse(calls[1].options.body), { action: 'register_website_business_customer', idempotencyKey: 'synthetic-key', payload });
 });
 test('HTTP failure and malformed or overlarge responses cannot report success', async () => {
@@ -97,8 +99,8 @@ test('HTTP failure and malformed or overlarge responses cannot report success', 
 test('default browser fetch retains its native global receiver', async () => {
   const original = globalThis.fetch;
   try {
-    globalThis.fetch = function () { assert.equal(this, globalThis); return Promise.resolve(new Response('{"success":true,"available":true}')); };
-    assert.equal(await new RegistrationApi({ endpoint: 'http://127.0.0.1/local' }).available(), true);
+    globalThis.fetch = function () { assert.equal(this, globalThis); return Promise.resolve(new Response('{"success":true,"available":false}')); };
+    assert.equal((await new RegistrationApi({ endpoint: 'http://127.0.0.1/local' }).available()).available, false);
   } finally { globalThis.fetch = original; }
 });
 test('correcting rejected company details retains owner identity without another signup', async () => {
@@ -116,4 +118,23 @@ test('website uses real brand assets and shared route without App requirement or
   assert.doesNotMatch(html, /authorityDeclaration|checked|acceptConsent|apps\.apple|play\.google/);
   assert.match(auth, /browserSessionPersistence/); assert.doesNotMatch(auth, /sendPasswordResetEmail/);
   assert.doesNotMatch(read('business/registration.mjs') + read('business/registration-client.mjs'), /sendEmailVerification|sendPasswordResetEmail|verifyEmail\s*\(/);
+});
+test('protection failure prevents Auth creation and registration, and a retry can recover', async () => {
+  const f = fixture(); let failed = true;
+  f.auth.protectionToken = async () => { if (failed) throw Error('protection unavailable'); return 'synthetic-appcheck'; };
+  await assert.rejects(f.flow.submit(payload, 'Synthetic-Only-123'), /business_protection_required/);
+  assert.equal(f.calls.create, 0); assert.equal(f.calls.register.length, 0); assert.equal(f.flow.pending, null);
+  failed = false; await f.flow.submit(payload, 'Synthetic-Only-123');
+  assert.equal(f.calls.create, 1); assert.equal(f.calls.register.length, 1);
+});
+test('positive readiness without a configured provider cannot create an account', async () => {
+  const f = fixture(); f.args.api.available = async () => ({ available: true });
+  await assert.rejects(f.flow.submit(payload, 'Synthetic-Only-123'), /business_protection_required/);
+  assert.equal(f.calls.auth, 0); assert.equal(f.calls.create, 0);
+});
+test('web App Check supports scoped providers without idle token refresh', () => {
+  const auth = readFileSync(new URL('../business/firebase-auth.mjs', import.meta.url), 'utf8');
+  assert.match(auth, /ReCaptchaEnterpriseProvider/); assert.match(auth, /ReCaptchaV3Provider/);
+  assert.match(auth, /isTokenAutoRefreshEnabled: false/);
+  assert.doesNotMatch(auth, /FIREBASE_APPCHECK_DEBUG_TOKEN|setInterval/);
 });

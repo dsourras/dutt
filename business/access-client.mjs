@@ -17,7 +17,8 @@ export class WebsiteAccessApi {
     const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 25000);
     try {
       const response = await this.fetcher(this.endpoint, { method: 'POST', redirect: 'error', cache: 'no-store', credentials: 'omit', signal: controller.signal,
-        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(protectionToken ? { 'X-Firebase-AppCheck': protectionToken } : {}) }, body: JSON.stringify(body) });
+        headers: { 'Content-Type': 'application/json', 'X-Dutt-Consent-Protocol': 'billing-registration-v1',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(protectionToken ? { 'X-Firebase-AppCheck': protectionToken } : {}) }, body: JSON.stringify(body) });
       const text = await response.text(); if (text.length > 256 * 1024) throw new Error('oversized');
       const data = JSON.parse(text);
       const accepted = body.action === 'request_website_business_access' && data?.accepted === true;
@@ -62,9 +63,10 @@ export class WebsiteAccessFlow {
   async initialize() {
     this.account = null; this.policy = null; this.config = null; this.user = null;
     const config = await this.api.post({ action: 'website_business_access_availability' });
-    if (typeof config.available !== 'boolean' || config.available && (typeof config.appCheckSiteKey !== 'string' || !/^[A-Za-z0-9_-]{20,200}$/.test(config.appCheckSiteKey))) throw new AccessError('website_access_unavailable');
+    if (typeof config.available !== 'boolean' || config.available && (typeof config.appCheckSiteKey !== 'string' || !/^[A-Za-z0-9_-]{20,200}$/.test(config.appCheckSiteKey) ||
+        ![undefined, 'recaptcha_v3', 'recaptcha_enterprise'].includes(config.appCheckProvider))) throw new AccessError('website_access_unavailable');
     this.config = config; if (!config.available) return;
-    this.auth = await this.authFactory(); await this.auth.protect(config.appCheckSiteKey); this.user = await this.auth.current();
+    this.auth = await this.authFactory(); await this.auth.protect(config.appCheckSiteKey, config.appCheckProvider || 'recaptcha_v3'); this.user = await this.auth.current();
     if (this.user) await this.load();
   }
   async call(action, values = {}, authenticated = true) {
@@ -91,6 +93,9 @@ export class WebsiteAccessFlow {
         !['unapproved', 'active', 'suspended', 'revoked'].includes(account.creditState) ||
         ['emailVerified', 'consentRecorded', 'policyMatches', 'ownerProofRequired'].some(key => typeof account[key] !== 'boolean') || account.ownerProofId !== null && !hex(account.ownerProofId)) throw new AccessError('website_access_account_unavailable');
     const policy = await validatePolicy(data.policy);
+    if (account.billingBasis !== undefined && (account.billingBasis !== 'business_registration' || account.monthlyInvoicing !== true ||
+        !['active', 'suspended', 'revoked'].includes(account.billingState) || policy !== null || account.consentRecorded !== false ||
+        account.policyMatches !== false || account.ownerProofRequired !== false || account.ownerProofId !== null)) throw new AccessError('website_access_account_unavailable');
     if ((await this.auth.current())?.uid !== user.uid) throw new AccessError('website_access_unauthorized');
     this.account = account; this.policy = policy;
   }
@@ -121,6 +126,7 @@ export class WebsiteAccessFlow {
     try {
       const user = await this.auth.current();
       if (!user || !this.account || user.uid !== this.account.customerUid) throw new AccessError('website_access_unauthorized');
+      if (this.account.billingBasis === 'business_registration') throw new AccessError('credit_action_not_allowed');
       if (!this.pending) {
         if (!this.policy || !this.account.emailVerified || this.account.ownerProofRequired && !this.account.ownerProofId || authority !== true || acceptedPolicy !== true ||
             !scope || !['verified_business_senders', 'approved_sender_uids'].includes(scope.mode) || scope.mode === 'approved_sender_uids' &&

@@ -1,8 +1,8 @@
-import { RegistrationApi, RegistrationFlow, RegistrationError, registrationPayload } from './registration-client.mjs';
-import { registrationAuth } from './firebase-auth.mjs';
+import { RegistrationApi, RegistrationFlow, RegistrationError, registrationPayload } from './registration-client.mjs?v=web-registration-20261129';
+import { registrationAuth } from './firebase-auth.mjs?v=web-registration-20261129';
 const strings = {
   el: { home: 'DUTT / Αρχική', accessAccount: 'Πρόσβαση λογαριασμού', title: 'Εγγραφή επιχείρησης', checking: 'Έλεγχος διαθεσιμότητας…', available: 'Νέα εταιρική εγγραφή',
-    unavailable: 'Η εταιρική εγγραφή δεν είναι διαθέσιμη αυτή τη στιγμή.', business: 'Στοιχεία επιχείρησης', legalName: 'Επωνυμία', afm: 'ΑΦΜ', taxOffice: 'ΔΟΥ (προαιρετικό)',
+    unavailable: 'Η εγγραφή δεν είναι διαθέσιμη αυτή τη στιγμή.', business_protection_required: 'Δεν επιβεβαιώθηκε ο έλεγχος προστασίας. Δοκιμάστε ξανά.', business: 'Στοιχεία επιχείρησης', legalName: 'Επωνυμία', afm: 'ΑΦΜ', taxOffice: 'ΔΟΥ (προαιρετικό)',
     contactName: 'Ονοματεπώνυμο εκπροσώπου', email: 'Email', phone: 'Τηλέφωνο', address: 'Φορολογική διεύθυνση', street: 'Οδός', number: 'Αριθμός', city: 'Πόλη', postalCode: 'Ταχυδρομικός κώδικας',
     credentials: 'Στοιχεία νέου λογαριασμού', password: 'Κωδικός', confirm: 'Επιβεβαίωση κωδικού', submit: 'Δημιουργία εταιρικού λογαριασμού', retry: 'Επανάληψη ίδιας αίτησης',
     correct: 'Διόρθωση στοιχείων', recheck: 'Νέος έλεγχος διαθεσιμότητας', privacy: 'Πολιτική απορρήτου', terms: 'Όροι χρήσης', busy: 'Καταχώριση…',
@@ -14,7 +14,7 @@ const strings = {
     registered: 'Η εταιρική εγγραφή καταχωρίστηκε.', pending_verification: 'Σε αναμονή επαλήθευσης', ready: 'Επαληθευμένη εγγραφή', customerUid: 'UID πελάτη', state: 'Κατάσταση',
     session: 'Η συνεδρία δεν είναι διαθέσιμη. Απαιτείται πρόσβαση στον ίδιο λογαριασμό.' },
   en: { home: 'DUTT / Home', accessAccount: 'Account access', title: 'Business registration', checking: 'Checking availability…', available: 'New business registration',
-    unavailable: 'Business registration is currently unavailable.', business: 'Business details', legalName: 'Legal business name', afm: 'Greek VAT number', taxOffice: 'Tax office (optional)',
+    unavailable: 'Registration is currently unavailable.', business_protection_required: 'Protection verification failed. Try again.', business: 'Business details', legalName: 'Legal business name', afm: 'Greek VAT number', taxOffice: 'Tax office (optional)',
     contactName: 'Representative full name', email: 'Email', phone: 'Phone', address: 'Billing address', street: 'Street', number: 'Number', city: 'City', postalCode: 'Postal code',
     credentials: 'New account credentials', password: 'Password', confirm: 'Confirm password', submit: 'Create business account', retry: 'Retry the same request',
     correct: 'Correct details', recheck: 'Check availability again', privacy: 'Privacy policy', terms: 'Terms of use', busy: 'Submitting…',
@@ -70,7 +70,7 @@ if (flow.pending) {
 }
 async function checkAvailability() {
   if (checking || busy) return; checking = true; render();
-  try { available = await api.available(); } catch { available = false; }
+  try { available = (await api.available()).available === true; } catch { available = false; }
   finally { checking = false; render(); }
 }
 async function send() {
@@ -87,7 +87,7 @@ async function send() {
   catch (error) {
     const code = error instanceof RegistrationError ? error.code : 'temporarily_unavailable';
     if (code === 'business_registration_not_enabled') { available = false; errorKey = 'unavailable'; }
-    else if (['account_access_required', 'account_mismatch', 'storage_unavailable', 'invalid_password', 'invalid_email'].includes(code)) errorKey = code;
+    else if (['account_access_required', 'account_mismatch', 'storage_unavailable', 'invalid_password', 'invalid_email', 'business_protection_required'].includes(code)) errorKey = code;
     else if (error.status === 'review_required' || error.status === 'account_access_required') errorKey = error.status;
     else if (error.status === 'unauthorized' || error.status === 'forbidden') errorKey = 'session';
     else errorKey = 'temporarily_unavailable';

@@ -30,6 +30,32 @@ function fixture(options = {}) {
 }
 const declaration = { authority: true, acceptedPolicy: true, scope: { mode: 'verified_business_senders' } };
 const acceptance = f => f.calls.posted.filter(call => call.body.action === 'accept_website_business_consent');
+test('registration-based monthly billing loads without legacy consent or a credit grant', async () => {
+  const f = fixture({ policy: null, account: { billingBasis: 'business_registration', billingState: 'active', monthlyInvoicing: true,
+    ownerProofRequired: false, ownerProofId: null } });
+  await f.flow.initialize();
+  assert.equal(f.flow.account.monthlyInvoicing, true); assert.equal(f.flow.account.creditState, 'unapproved');
+  assert.equal(f.flow.policy, null);
+  await assert.rejects(f.flow.accept(declaration), /credit_action_not_allowed/);
+  assert.equal(acceptance(f).length, 0);
+});
+test('malformed registration billing cannot be displayed as active', async () => {
+  for (const patch of [{ monthlyInvoicing: false }, { billingState: 'unknown' }, { ownerProofRequired: true }]) {
+    const f = fixture({ policy: null, account: { billingBasis: 'business_registration', billingState: 'active', monthlyInvoicing: true,
+      ownerProofRequired: false, ownerProofId: null, ...patch } });
+    await assert.rejects(f.flow.initialize(), /account_unavailable/);
+    assert.equal(f.flow.account, null);
+  }
+});
+test('HTTP advertises the deployed registration-billing protocol without adding consent fields', async () => {
+  let request;
+  const api = new WebsiteAccessApi({ endpoint: 'http://127.0.0.1/local', fetcher: async (_, options) => {
+    request = options; return new Response('{"success":true}');
+  } });
+  await api.post({ action: 'read_website_business_account' }, 'owner-token', 'protection-token');
+  assert.equal(request.headers['X-Dutt-Consent-Protocol'], 'billing-registration-v1');
+  assert.deepEqual(JSON.parse(request.body), { action: 'read_website_business_account' });
+});
 test('policy is displayed only with the exact raw UTF8 SHA256 binding', async () => { assert.deepEqual(await validatePolicy(policy), policy); assert.equal(await validatePolicy(null), null); });
 test('missing corrupt oversized or mismatched policy is never accepted as verified text', async () => {
   for (const value of [{}, { ...policy, text: '' }, { ...policy, hash: 'b'.repeat(64) }, { ...policy, text: 'x'.repeat(131073) }]) await assert.rejects(validatePolicy(value), /policy_invalid/);
