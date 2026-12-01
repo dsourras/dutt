@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="el" style="background:#000000;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <title>Dutt</title>
+    <script>
+      document.documentElement.style.background = "#000000";
+      document.documentElement.style.colorScheme = "dark";
+      document.documentElement.classList.add("prepaint");
+      window.addEventListener("DOMContentLoaded", function () {
+        requestAnimationFrame(function () {
+          document.documentElement.classList.remove("prepaint");
+        });
+      });
+    </script>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+
+      html {
+        background: #000000;
+      }
+
+      html.prepaint,
+      html.prepaint body {
+        background: #000000 !important;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 16px;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at top, rgba(250, 204, 21, 0.22), transparent 34%),
+          linear-gradient(180deg, #000000 0%, #0b0b0b 100%);
+        color: #fefce8;
+        font-family: Inter, Arial, sans-serif;
+      }
+
+      .panel {
+        width: min(460px, 100%);
+        background: rgba(0, 0, 0, 0.92);
+        border: 1px solid rgba(250, 204, 21, 0.18);
+        border-radius: 24px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+        padding: 24px 22px 20px;
+        text-align: center;
+        backdrop-filter: blur(18px);
+        max-height: calc(100svh - 24px);
+        overflow: hidden;
+      }
+
+      .logo {
+        display: block;
+        width: min(250px, 72%);
+        margin: 0 auto 12px;
+      }
+
+      .successIcon {
+        width: 44px;
+        height: 44px;
+        margin: 0 auto 12px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        background: rgba(250, 204, 21, 0.14);
+        border: 1px solid rgba(250, 204, 21, 0.34);
+        box-shadow: 0 12px 24px rgba(250, 204, 21, 0.12);
+      }
+
+      .successIcon svg {
+        width: 22px;
+        height: 22px;
+        fill: #facc15;
+      }
+
+      .successIcon[hidden] {
+        display: none;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(26px, 5vw, 34px);
+        line-height: 1.04;
+        font-weight: 800;
+        letter-spacing: 0;
+        color: #facc15;
+      }
+
+      .message {
+        margin: 0;
+        line-height: 1.38;
+        font-size: 16px;
+        color: rgba(255, 248, 220, 0.92);
+      }
+
+      .status {
+        margin-top: 12px;
+        color: rgba(250, 204, 21, 0.82);
+        font-size: 13px;
+        line-height: 1.35;
+      }
+
+      .button {
+        display: inline-block;
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 16px;
+        padding: 13px 16px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+        color: #000000;
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 15px;
+        box-shadow: 0 12px 30px rgba(250, 204, 21, 0.28);
+        transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 16px 34px rgba(250, 204, 21, 0.34);
+        filter: brightness(1.02);
+      }
+
+      .button:active {
+        transform: translateY(1px);
+      }
+
+      @media (max-width: 480px) {
+        .panel {
+          padding: 20px 18px 18px;
+          border-radius: 20px;
+        }
+
+        .logo {
+          width: min(220px, 72%);
+          margin-bottom: 10px;
+        }
+
+        .message {
+          font-size: 15px;
+        }
+
+        .status {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body style="background:#000000;">
+    <main class="panel">
+      <img class="logo" src="/assets/dutt-logo-dark.png" alt="Dutt" />
+      <div class="successIcon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M9.55 17.6 4.95 13l1.4-1.4 3.2 3.2 8.1-8.1 1.4 1.4-9.5 9.5Z"></path>
+        </svg>
+      </div>
+      <h1 id="pageTitle">Ευχαριστούμε για την αποστολή σας</h1>
+      <p id="pageMessage" class="message">Η αποστολή σας έχει καταχωρηθεί.</p>
+      <p id="statusText" class="status">Αν δεν ανοίξει αυτόματα η εφαρμογή, πάτησε το κουμπί για επιστροφή στο Dutt.</p>
+      <a id="backLink" class="button" href="/">Επιστροφή στο Dutt</a>
+    </main>
+
+    <script>
+      (function () {
+        const current = new URL(window.location.href);
+        const requestedLanguage = (current.searchParams.get("lang") || "").toLowerCase();
+        const browserLanguage = (navigator.language || "").toLowerCase();
+        const languageCode = requestedLanguage === "el" || (!requestedLanguage && browserLanguage.startsWith("el"))
+          ? "el"
+          : requestedLanguage === "es" || (!requestedLanguage && browserLanguage.startsWith("es"))
+            ? "es"
+            : requestedLanguage === "fr" || (!requestedLanguage && browserLanguage.startsWith("fr"))
+              ? "fr"
+              : requestedLanguage === "de" || (!requestedLanguage && browserLanguage.startsWith("de"))
+                ? "de"
+                : requestedLanguage === "it" || (!requestedLanguage && browserLanguage.startsWith("it"))
+                  ? "it"
+            : "en";
+        const copy = languageCode === "it"
+          ? {
+              title: "Grazie per la tua consegna",
+              message: "La tua consegna è stata inviata.",
+              status: "Se l'applicazione non si apre automaticamente, tocca il pulsante per tornare a Dutt.",
+              button: "Torna a Dutt"
+            }
+          : languageCode === "de"
+          ? {
+              title: "Vielen Dank für Ihre Lieferung",
+              message: "Ihre Lieferung wurde übermittelt.",
+              status: "Wenn die Anwendung nicht automatisch geöffnet wird, tippen Sie auf die Schaltfläche, um zu Dutt zurückzukehren.",
+              button: "Zurück zu Dutt"
+            }
+          : languageCode === "fr"
+          ? {
+              title: "Merci pour votre livraison",
+              message: "Votre livraison a été enregistrée.",
+              status: "Si l’application ne s’ouvre pas automatiquement, appuyez sur le bouton pour revenir à Dutt.",
+              button: "Retour à Dutt"
+            }
+          : languageCode === "es"
+          ? {
+              title: "Gracias por tu entrega",
+              message: "Tu entrega se ha registrado.",
+              status: "Si la aplicación no se abre automáticamente, pulsa el botón para volver a Dutt.",
+              button: "Volver a Dutt"
+            }
+          : languageCode === "en"
+          ? {
+              title: "Thank you for your delivery",
+              message: "Your delivery has been submitted.",
+              status: "If the app does not open automatically, tap the button to return to Dutt.",
+              button: "Return to Dutt"
+            }
+          : {
+              title: "Ευχαριστούμε για την αποστολή σας",
+              message: "Η αποστολή σας έχει καταχωρηθεί.",
+              status: "Αν δεν ανοίξει αυτόματα η εφαρμογή, πάτησε το κουμπί για επιστροφή στο Dutt.",
+              button: "Επιστροφή στο Dutt"
+            };
+        document.documentElement.lang = languageCode;
+        const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        if (!mobile) {
+          const desktopCopy = {
+            el: ["Επιστροφή στο DUTT", "Δείτε στην εφαρμογή την τελική κατάσταση της πληρωμής και της αποστολής σας.", "Μπορείτε να κλείσετε αυτό το παράθυρο.", "Άνοιγμα DUTT Customer"],
+            en: ["Return to DUTT", "Check the app for the final payment and shipment status.", "You can close this window.", "Open DUTT Customer"],
+            es: ["Volver a DUTT", "Consulta en la aplicación el estado final del pago y del envío.", "Puedes cerrar esta ventana.", "Abrir DUTT Customer"],
+            fr: ["Retour à DUTT", "Consultez dans l’application le statut final du paiement et de l’envoi.", "Vous pouvez fermer cette fenêtre.", "Ouvrir DUTT Customer"],
+            de: ["Zurück zu DUTT", "Prüfen Sie in der App den endgültigen Zahlungs- und Sendungsstatus.", "Sie können dieses Fenster schließen.", "DUTT Customer öffnen"],
+            it: ["Torna a DUTT", "Controlla nell’app lo stato finale del pagamento e della spedizione.", "Puoi chiudere questa finestra.", "Apri DUTT Customer"]
+          }[languageCode];
+          document.getElementById("pageTitle").textContent = desktopCopy[0];
+          document.getElementById("pageMessage").textContent = desktopCopy[1];
+          document.getElementById("statusText").textContent = desktopCopy[2];
+          const link = document.getElementById("backLink");
+          link.textContent = desktopCopy[3];
+          link.href = "https://dutt.gr/customer/";
+          document.querySelector(".successIcon").hidden = true;
+          return;
+        }
+        document.getElementById("pageTitle").textContent = copy.title;
+        document.getElementById("pageMessage").textContent = copy.message;
+        const custom = new URL("dutt://viva-return");
+        current.searchParams.forEach((value, key) => custom.searchParams.set(key, value));
+
+        const appUrl = custom.toString();
+        const link = document.getElementById("backLink");
+        const statusText = document.getElementById("statusText");
+        statusText.textContent = copy.status;
+        link.textContent = copy.button;
+        let pageHidden = false;
+
+        link.href = appUrl;
+
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) {
+            pageHidden = true;
+          }
+        });
+
+        function openApp() {
+          try {
+            window.location.replace(appUrl);
+          } catch (error) {
+            try {
+              window.location.href = appUrl;
+            } catch (_) {}
+          }
+        }
+
+        setTimeout(function () {
+          if (!pageHidden) {
+            openApp();
+          }
+        }, 180);
+
+        setTimeout(function () {
+          if (!pageHidden && statusText) {
+            statusText.textContent = copy.status;
+          }
+        }, 1400);
+
+        setTimeout(function () {
+          if (!pageHidden) {
+            openApp();
+          }
+        }, 900);
+      })();
+    </script>
+  </body>
+</html>

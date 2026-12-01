@@ -1,0 +1,197 @@
+(function (root) {
+  'use strict';
+  const config = root.DUTT_CUSTOMER_CONFIG || {};
+  const pending = new Map(), cache = new Map();
+  const MAX_CACHE = 80, CACHE_MS = 3 * 60 * 1000;
+  let mapsPromise, installPrompt, checkoutWindow;
+  let googlePayScript;
+  const base = () => new URL('./', document.baseURI);
+  const component = (result, type) => result.address_components?.find(x => x.types.includes(type))?.long_name || '';
+  const place = result => ({
+    latitude: result.geometry.location.lat(), longitude: result.geometry.location.lng(),
+    placemark: { name: result.formatted_address || '', street: [component(result, 'route'), component(result, 'street_number')].filter(Boolean).join(' '),
+      thoroughfare: component(result, 'route'), subThoroughfare: component(result, 'street_number'),
+      locality: component(result, 'locality') || component(result, 'postal_town'), subLocality: component(result, 'sublocality'),
+      administrativeArea: component(result, 'administrative_area_level_1'), subAdministrativeArea: component(result, 'administrative_area_level_2'),
+      postalCode: component(result, 'postal_code'), country: component(result, 'country'),
+      isoCountryCode: result.address_components?.find(x => x.types.includes('country'))?.short_name || '' }
+  });
+  function remember(key, value) {
+    cache.delete(key); cache.set(key, { value, at: Date.now() });
+    while (cache.size > MAX_CACHE) cache.delete(cache.keys().next().value);
+    return value;
+  }
+  function cached(key) {
+    const entry = cache.get(key);
+    if (entry && Date.now() - entry.at < CACHE_MS) return entry.value;
+    cache.delete(key); return null;
+  }
+  function loadMaps() {
+    if (root.google?.maps?.Geocoder) return Promise.resolve();
+    if (mapsPromise) return mapsPromise;
+    if (!/^[A-Za-z0-9_-]{20,200}$/.test(config.mapsApiKey || '')) return Promise.reject(new Error('web_maps_configuration_required'));
+    mapsPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const timer = setTimeout(() => { mapsPromise = null; script.remove(); reject(new Error('web_maps_timeout')); }, 15000);
+      root.duttMapsReady = () => { clearTimeout(timer); resolve(); };
+      script.onerror = () => { clearTimeout(timer); mapsPromise = null; script.remove(); reject(new Error('web_maps_unavailable')); };
+      const url = new URL('https://maps.googleapis.com/maps/api/js');
+      url.search = new URLSearchParams({ key: config.mapsApiKey, callback: 'duttMapsReady', loading: 'async', language: 'el', region: 'GR', v: 'quarterly' });
+      script.src = url.href; script.async = true; document.head.append(script);
+    });
+    return mapsPromise;
+  }
+  async function geocode(raw) {
+    const request = JSON.parse(raw);
+    const reverse = typeof request.latitude === 'number' && typeof request.longitude === 'number';
+    if (reverse && (!Number.isFinite(request.latitude) || !Number.isFinite(request.longitude) || Math.abs(request.latitude) > 90 || Math.abs(request.longitude) > 180)) throw new Error('invalid_coordinates');
+    const address = String(request.address || '').trim().replace(/\s+/g, ' ');
+    if (!reverse && (!address || address.length > 500)) throw new Error('invalid_address');
+    const key = reverse ? `r:${request.latitude.toFixed(5)},${request.longitude.toFixed(5)}` : `a:${address.toLowerCase()}`;
+    const old = cached(key); if (old) return JSON.stringify(old);
+    if (pending.has(key)) return pending.get(key);
+    const task = (async () => {
+      await loadMaps();
+      const input = reverse ? { location: { lat: request.latitude, lng: request.longitude } } : { address, componentRestrictions: { country: 'GR' } };
+      let timeout;
+      const response = await Promise.race([
+        new root.google.maps.Geocoder().geocode(input),
+        new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('web_geocode_timeout')), 12000); })
+      ]).finally(() => clearTimeout(timeout));
+      const values = (response.results || []).slice(0, 8).map(place);
+      remember(key, values);
+      // Forward results carry address components; avoid another paid reverse
+      // lookup for every candidate in the shared mobile address ranker.
+      if (!reverse) for (const value of values) remember(`r:${value.latitude.toFixed(5)},${value.longitude.toFixed(5)}`, [value]);
+      return JSON.stringify(values);
+    })().finally(() => pending.delete(key));
+    pending.set(key, task); return task;
+  }
+  async function install() {
+    if (!installPrompt) return false;
+    const prompt = installPrompt; installPrompt = null;
+    document.getElementById('install-app').hidden = true;
+    await prompt.prompt(); return (await prompt.userChoice).outcome === 'accepted';
+  }
+  function reserveCheckout() {
+    if (checkoutWindow && !checkoutWindow.closed) return;
+    checkoutWindow = root.open('about:blank', 'dutt-customer-checkout', 'popup,width=600,height=800');
+    if (checkoutWindow) { checkoutWindow.document.title = 'Viva'; checkoutWindow.opener = null; }
+  }
+  async function openCheckout(url) {
+    const uri = new URL(url);
+    if (uri.protocol !== 'https:' || !['vivapayments.com', 'www.vivapayments.com', 'demo.vivapayments.com'].includes(uri.hostname)) throw new Error('invalid_checkout_host');
+    if (!checkoutWindow || checkoutWindow.closed) reserveCheckout();
+    if (!checkoutWindow) throw new Error('checkout_popup_blocked');
+    checkoutWindow.location.replace(uri.href); checkoutWindow.focus(); return true;
+  }
+  function closeCheckout() { if (checkoutWindow && !checkoutWindow.closed) checkoutWindow.close(); checkoutWindow = null; }
+  async function showNotification(raw) {
+    if (!('Notification' in root) || Notification.permission !== 'granted') return;
+    if (!(await pushSession())) return;
+    const message = JSON.parse(raw);
+    const registration = await navigator.serviceWorker.getRegistration(base());
+    if (registration) await registration.showNotification(message.title || 'DUTT', { body: message.body || '', icon: new URL('icons/Icon-192.png', base()).href,
+      tag: message.messageId || undefined, data: { ...message.data, duttCustomer: true } });
+  }
+  function watchNotificationClicks(callback) {
+    navigator.serviceWorker?.addEventListener('message', event => {
+      if (event.data?.type === 'dutt-customer-notification') callback(JSON.stringify(event.data.payload));
+    });
+  }
+  async function pushSession(enabled) {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open('dutt-customer-push-session', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('session');
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction('session', enabled === undefined ? 'readonly' : 'readwrite');
+        const operation = enabled === undefined ? tx.objectStore('session').get('enabled') : tx.objectStore('session').put(enabled === true, 'enabled');
+        tx.oncomplete = () => { db.close(); resolve(operation.result === true); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+      };
+    });
+  }
+  async function setPushSession(enabled) {
+    try { await pushSession(enabled === true); }
+    catch (error) {
+      if (enabled === false) {
+        const registration = await navigator.serviceWorker?.getRegistration(base());
+        await registration?.unregister();
+      }
+      throw error;
+    } finally {
+      if (enabled === false) {
+        const registration = await navigator.serviceWorker?.getRegistration(base());
+        for (const notification of await registration?.getNotifications() || []) notification.close();
+      }
+    }
+  }
+  async function authorizeGooglePay(raw) {
+    const request = JSON.parse(raw);
+    const data = request.config;
+    if (!data || !Number.isFinite(request.amount) || request.amount <= 0) throw new Error('invalid_google_pay_request');
+    if (data.environment === 'PRODUCTION' && config.googlePayWebApproved !== true) throw new Error('google_pay_web_approval_required');
+    if (!root.google?.payments?.api?.PaymentsClient) {
+      googlePayScript ??= new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        const timer = setTimeout(() => { googlePayScript = null; reject(new Error('google_pay_timeout')); }, 12000);
+        script.src = 'https://pay.google.com/gp/p/js/pay.js'; script.async = true;
+        script.onload = () => { clearTimeout(timer); resolve(); };
+        script.onerror = () => { clearTimeout(timer); googlePayScript = null; reject(new Error('google_pay_unavailable')); };
+        document.head.append(script);
+      });
+      await googlePayScript;
+    }
+    const client = new root.google.payments.api.PaymentsClient({ environment: data.environment });
+    const readiness = await client.isReadyToPay({ apiVersion: 2, apiVersionMinor: 0, allowedPaymentMethods: data.allowedPaymentMethods });
+    if (!readiness.result) throw new Error('google_pay_unavailable');
+    const paymentRequest = { ...data, transactionInfo: { ...data.transactionInfo,
+      totalPriceStatus: 'FINAL', totalPrice: request.amount.toFixed(2), totalPriceLabel: request.label || 'DUTT' } };
+    delete paymentRequest.environment;
+    // The browser requires a fresh user gesture after the order/quote awaits.
+    // An official Google Pay button provides that gesture without weakening
+    // popup protection or starting a charge before the backend verifies it.
+    return new Promise((resolve, reject) => {
+      const dialog = document.createElement('dialog'); dialog.className = 'customer-payment-dialog';
+      const heading = document.createElement('h2'); heading.textContent = 'Google Pay';
+      const amount = document.createElement('p'); amount.textContent = new Intl.NumberFormat('el-GR', { style: 'currency', currency: 'EUR' }).format(request.amount);
+      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = '\u0391\u03ba\u03cd\u03c1\u03c9\u03c3\u03b7';
+      let completed = false;
+      const finish = (error, value) => { if (completed) return; completed = true; clearTimeout(timer); dialog.close(); dialog.remove(); error ? reject(error) : resolve(JSON.stringify(value)); };
+      const timer = setTimeout(() => finish(new Error('google_pay_timeout')), 120000);
+      const button = client.createButton({ buttonColor: 'black', buttonType: 'pay', buttonLocale: 'el',
+        onClick: () => { client.loadPaymentData(paymentRequest).then(value => finish(null, value), error => finish(error)); } });
+      cancel.addEventListener('click', () => finish(new Error('google_pay_cancelled')));
+      dialog.addEventListener('cancel', event => { event.preventDefault(); finish(new Error('google_pay_cancelled')); });
+      dialog.append(heading, amount, button, cancel); document.body.append(dialog); dialog.showModal();
+    });
+  }
+  const api = { loadMaps, geocode, install, reserveCheckout, openCheckout, closeCheckout, showNotification, watchNotificationClicks, setPushSession, authorizeGooglePay,
+    googlePayEnabled: () => config.googlePayWebApproved === true,
+    notificationPermission: () => 'Notification' in root ? Notification.permission : 'unsupported',
+    vapidKey: () => config.vapidKey || '', serviceWorkerPath: () => new URL('customer-sw.js', base()).pathname,
+    _test: { cache, pending, place, remember, cached } };
+  root.DuttCustomerWeb = api;
+  if (typeof module !== 'undefined') module.exports = api;
+  if (typeof document === 'undefined') return;
+  root.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; document.getElementById('install-app').hidden = false; });
+  root.addEventListener('appinstalled', () => { installPrompt = null; document.getElementById('install-app').hidden = true; });
+  function connection() { document.getElementById('connection-status').hidden = navigator.onLine; }
+  root.addEventListener('online', connection); root.addEventListener('offline', connection);
+  root.addEventListener('DOMContentLoaded', async () => {
+    connection(); document.getElementById('install-app')?.addEventListener('click', () => void install());
+    if (!('serviceWorker' in navigator) || !root.isSecureContext) return;
+    try {
+      const registration = await navigator.serviceWorker.register(new URL('customer-sw.js', base()), { scope: base().pathname, updateViaCache: 'none' });
+      const update = document.getElementById('update-app');
+      const offerUpdate = () => { if (registration.waiting && navigator.serviceWorker.controller) update.hidden = false; };
+      registration.addEventListener('updatefound', () => registration.installing?.addEventListener('statechange', offerUpdate)); offerUpdate();
+      update.addEventListener('click', () => {
+        navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+        registration.waiting?.postMessage({ type: 'activate-customer-update' });
+      });
+    } catch (error) { console.warn('DUTT install registration unavailable', error.name); }
+  });
+})(globalThis);

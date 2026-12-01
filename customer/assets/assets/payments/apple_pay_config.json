@@ -1,0 +1,18 @@
+{
+  "provider": "apple_pay",
+  "data": {
+    "merchantIdentifier": "merchant.gr.dutt",
+    "displayName": "DUTT",
+    "merchantCapabilities": [
+      "3DS",
+      "debit",
+      "credit"
+    ],
+    "supportedNetworks": [
+      "visa",
+      "masterCard"
+    ],
+    "countryCode": "GR",
+    "currencyCode": "EUR"
+  }
+}
