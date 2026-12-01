@@ -4,8 +4,34 @@
   const pending = new Map(), cache = new Map();
   const MAX_CACHE = 80, CACHE_MS = 3 * 60 * 1000;
   let mapsPromise, installPrompt, checkoutWindow;
+  let checkoutOpened = false, notificationClickCallback, watchingNotificationClicks = false;
   let googlePayScript;
+  let workerRegistration;
   const base = () => new URL('./', document.baseURI);
+  function registerCustomerWorker() {
+    return workerRegistration ??= navigator.serviceWorker.register(new URL('customer-sw.js', base()), { scope: base().pathname, updateViaCache: 'none' });
+  }
+  async function prepareOfflineAssets() {
+    if (!navigator.serviceWorker || !root.isSecureContext) return;
+    // Let the first engine/font requests pass through our worker. A bounded
+    // wait keeps an unavailable browser cache from blocking online startup.
+    await new Promise(resolve => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true; clearTimeout(timer);
+        navigator.serviceWorker.removeEventListener('controllerchange', check);
+        resolve();
+      };
+      const check = () => {
+        if (navigator.serviceWorker.controller?.scriptURL === new URL('customer-sw.js', base()).href) finish();
+      };
+      const timer = setTimeout(finish, 8000);
+      navigator.serviceWorker.addEventListener('controllerchange', check);
+      check();
+      if (!settled) registerCustomerWorker().then(check, finish);
+    });
+  }
   const component = (result, type) => result.address_components?.find(x => x.types.includes(type))?.long_name || '';
   const place = result => ({
     latitude: result.geometry.location.lat(), longitude: result.geometry.location.lng(),
@@ -76,6 +102,7 @@
   function reserveCheckout() {
     if (checkoutWindow && !checkoutWindow.closed) return;
     checkoutWindow = root.open('about:blank', 'dutt-customer-checkout', 'popup,width=600,height=800');
+    checkoutOpened = false;
     if (checkoutWindow) { checkoutWindow.document.title = 'Viva'; checkoutWindow.opener = null; }
   }
   async function openCheckout(url) {
@@ -83,49 +110,63 @@
     if (uri.protocol !== 'https:' || !['vivapayments.com', 'www.vivapayments.com', 'demo.vivapayments.com'].includes(uri.hostname)) throw new Error('invalid_checkout_host');
     if (!checkoutWindow || checkoutWindow.closed) reserveCheckout();
     if (!checkoutWindow) throw new Error('checkout_popup_blocked');
-    checkoutWindow.location.replace(uri.href); checkoutWindow.focus(); return true;
+    checkoutWindow.location.replace(uri.href); checkoutOpened = true; checkoutWindow.focus(); return true;
   }
-  function closeCheckout() { if (checkoutWindow && !checkoutWindow.closed) checkoutWindow.close(); checkoutWindow = null; }
+  function closeCheckout() { if (checkoutWindow && !checkoutWindow.closed) checkoutWindow.close(); checkoutWindow = null; checkoutOpened = false; }
+  function closeUnusedCheckout() { if (!checkoutOpened) closeCheckout(); }
+  async function customerRegistration() {
+    const registration = await navigator.serviceWorker?.getRegistration(base());
+    return registration?.scope === base().href ? registration : undefined;
+  }
   async function showNotification(raw) {
     if (!('Notification' in root) || Notification.permission !== 'granted') return;
     if (!(await pushSession())) return;
     const message = JSON.parse(raw);
-    const registration = await navigator.serviceWorker.getRegistration(base());
+    const registration = await customerRegistration();
     if (registration) await registration.showNotification(message.title || 'DUTT', { body: message.body || '', icon: new URL('icons/Icon-192.png', base()).href,
       tag: message.messageId || undefined, data: { ...message.data, duttCustomer: true } });
   }
   function watchNotificationClicks(callback) {
+    notificationClickCallback = callback;
+    if (watchingNotificationClicks || !navigator.serviceWorker) return;
+    watchingNotificationClicks = true;
     navigator.serviceWorker?.addEventListener('message', event => {
-      if (event.data?.type === 'dutt-customer-notification') callback(JSON.stringify(event.data.payload));
+      if (event.data?.type === 'dutt-customer-notification') notificationClickCallback(JSON.stringify(event.data.payload));
     });
   }
   async function pushSession(enabled) {
     return new Promise((resolve, reject) => {
+      let db, settled = false;
+      const finish = (error, value) => {
+        if (settled) return;
+        settled = true; clearTimeout(timer); db?.close();
+        error ? reject(error) : resolve(value);
+      };
+      const timer = setTimeout(() => finish(new Error('web_push_storage_timeout')), 4000);
       const request = indexedDB.open('dutt-customer-push-session', 1);
       request.onupgradeneeded = () => request.result.createObjectStore('session');
-      request.onerror = () => reject(request.error);
+      request.onerror = () => finish(request.error || new Error('web_push_storage_failed'));
       request.onsuccess = () => {
-        const db = request.result;
-        const tx = db.transaction('session', enabled === undefined ? 'readonly' : 'readwrite');
-        const operation = enabled === undefined ? tx.objectStore('session').get('enabled') : tx.objectStore('session').put(enabled === true, 'enabled');
-        tx.oncomplete = () => { db.close(); resolve(operation.result === true); };
-        tx.onerror = () => { db.close(); reject(tx.error); };
+        db = request.result;
+        if (settled) { db.close(); return; }
+        try {
+          const tx = db.transaction('session', enabled === undefined ? 'readonly' : 'readwrite');
+          const operation = enabled === undefined ? tx.objectStore('session').get('enabled') : tx.objectStore('session').put(enabled === true, 'enabled');
+          tx.oncomplete = () => finish(null, operation.result === true);
+          tx.onerror = tx.onabort = () => finish(tx.error || new Error('web_push_storage_aborted'));
+        } catch (error) { finish(error); }
       };
     });
   }
   async function setPushSession(enabled) {
+    const registration = enabled === false ? await customerRegistration() : null;
+    if (enabled === false) for (const notification of await registration?.getNotifications() || []) notification.close();
     try { await pushSession(enabled === true); }
     catch (error) {
       if (enabled === false) {
-        const registration = await navigator.serviceWorker?.getRegistration(base());
         await registration?.unregister();
       }
       throw error;
-    } finally {
-      if (enabled === false) {
-        const registration = await navigator.serviceWorker?.getRegistration(base());
-        for (const notification of await registration?.getNotifications() || []) notification.close();
-      }
     }
   }
   async function authorizeGooglePay(raw) {
@@ -168,7 +209,7 @@
       dialog.append(heading, amount, button, cancel); document.body.append(dialog); dialog.showModal();
     });
   }
-  const api = { loadMaps, geocode, install, reserveCheckout, openCheckout, closeCheckout, showNotification, watchNotificationClicks, setPushSession, authorizeGooglePay,
+  const api = { loadMaps, geocode, install, prepareOfflineAssets, reserveCheckout, openCheckout, closeCheckout, closeUnusedCheckout, showNotification, watchNotificationClicks, setPushSession, authorizeGooglePay,
     googlePayEnabled: () => config.googlePayWebApproved === true,
     notificationPermission: () => 'Notification' in root ? Notification.permission : 'unsupported',
     vapidKey: () => config.vapidKey || '', serviceWorkerPath: () => new URL('customer-sw.js', base()).pathname,
@@ -184,7 +225,7 @@
     connection(); document.getElementById('install-app')?.addEventListener('click', () => void install());
     if (!('serviceWorker' in navigator) || !root.isSecureContext) return;
     try {
-      const registration = await navigator.serviceWorker.register(new URL('customer-sw.js', base()), { scope: base().pathname, updateViaCache: 'none' });
+      const registration = await registerCustomerWorker();
       const update = document.getElementById('update-app');
       const offerUpdate = () => { if (registration.waiting && navigator.serviceWorker.controller) update.hidden = false; };
       registration.addEventListener('updatefound', () => registration.installing?.addEventListener('statechange', offerUpdate)); offerUpdate();

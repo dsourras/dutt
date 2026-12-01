@@ -1,21 +1,32 @@
 /* This cache contains public application assets only, never orders or tokens. */
-importScripts('customer-config.js');
-const CACHE = `dutt-customer-${self.DUTT_CUSTOMER_CONFIG.release}`;
+const RELEASE = 'customer-pwa-79b882858f943946';
+const CACHE = `dutt-customer-${RELEASE}`;
 const ROOT = new URL('./', self.location).pathname;
-const core = ['./', 'index.html', 'customer-shell.css', 'customer-runtime.js', 'customer-config.js', 'flutter_bootstrap.js', 'flutter.js', 'main.dart.js', 'manifest.json', 'icons/Icon-192.png', 'icons/Icon-512.png'];
+const core = ['./', 'index.html', 'customer-shell.css', 'customer-runtime.js', 'customer-config.js', 'flutter_bootstrap.js', 'flutter.js', 'main.dart.js', 'manifest.json', 'favicon.png', 'icons/Icon-192.png', 'icons/Icon-512.png'];
 // Persist only an enabled/disabled bit, not an account identifier or token.
 function pushSession(write) {
   return new Promise((resolve, reject) => {
+    let db, settled = false;
+    const finish = (error, value) => {
+      if (settled) return;
+      settled = true; clearTimeout(timer); db?.close();
+      if (error && write !== undefined) reject(error);
+      else resolve(error ? false : value);
+    };
+    const timer = setTimeout(() => finish(new Error('web_push_storage_timeout')), 4000);
     const request = indexedDB.open('dutt-customer-push-session', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('session');
-    request.onerror = () => reject(request.error);
+    request.onerror = () => finish(request.error || new Error('web_push_storage_failed'));
     request.onsuccess = () => {
-      const db = request.result;
-      const tx = db.transaction('session', write === undefined ? 'readonly' : 'readwrite');
-      const store = tx.objectStore('session');
-      const operation = write === undefined ? store.get('enabled') : store.put(write === true, 'enabled');
-      tx.oncomplete = () => { db.close(); resolve(operation.result === true); };
-      tx.onerror = () => { db.close(); reject(tx.error); };
+      db = request.result;
+      if (settled) { db.close(); return; }
+      try {
+        const tx = db.transaction('session', write === undefined ? 'readonly' : 'readwrite');
+        const store = tx.objectStore('session');
+        const operation = write === undefined ? store.get('enabled') : store.put(write === true, 'enabled');
+        tx.oncomplete = () => finish(null, operation.result === true);
+        tx.onerror = tx.onabort = () => finish(tx.error || new Error('web_push_storage_aborted'));
+      } catch (error) { finish(error); }
     };
   });
 }
@@ -32,15 +43,17 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || event.request.headers.has('authorization') || url.origin !== self.location.origin || !url.pathname.startsWith(ROOT)) return;
   const relative = url.pathname.slice(ROOT.length);
+  const shellNavigation = event.request.mode === 'navigate' && (relative === '' || relative === 'index.html');
   if (relative !== '' && !core.includes(relative) && !['assets/', 'canvaskit/', 'icons/'].some(prefix => relative.startsWith(prefix))) return;
-  if (event.request.mode !== 'navigate' && !/\.(?:js|css|json|png|woff2?|ttf|wasm)$/.test(url.pathname)) return;
-  if (url.search || url.pathname.includes('/__')) return;
+  if (!shellNavigation && !/\.(?:js|css|json|png|jpe?g|webp|svg|woff2?|ttf|otf|wasm|bin|frag)$/.test(url.pathname)) return;
+  if ((url.search && !shellNavigation) || url.pathname.includes('/__')) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const saved = await cache.match(event.request);
+    const key = shellNavigation ? new URL('index.html', self.location).href : event.request;
+    const saved = await cache.match(key);
     if (saved) return saved;
     const response = await fetch(event.request);
-    if (response.ok && response.type === 'basic' && !/no-store/i.test(response.headers.get('cache-control') || '')) await cache.put(event.request, response.clone());
+    if (response.ok && response.type === 'basic' && !/no-store/i.test(response.headers.get('cache-control') || '')) await cache.put(key, response.clone());
     return response;
   })());
 });

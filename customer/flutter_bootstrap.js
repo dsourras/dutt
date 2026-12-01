@@ -36,14 +36,31 @@ if (!window._flutter) {
 _flutter.buildConfig = {"engineRevision":"425cfb54d01a9472b3e81d9e76fd63a4a44cfbcb","builds":[{"compileTarget":"dart2js","renderer":"canvaskit","mainJsPath":"main.dart.js"}]};
 
 
-_flutter.loader.load({
+function showCustomerStartupRetry(error) {
+  console.error('DUTT web startup unavailable', error?.name || 'Error');
+  const startup = document.getElementById('startup');
+  if (!startup || startup.querySelector('button')) return;
+  startup.querySelector('progress')?.remove();
+  const retry = document.createElement('button');
+  retry.type = 'button'; retry.textContent = '\u21bb';
+  retry.title = '\u0395\u03c0\u03b1\u03bd\u03ac\u03bb\u03b7\u03c8\u03b7';
+  retry.setAttribute('aria-label', retry.title);
+  retry.addEventListener('click', () => location.reload());
+  startup.append(retry);
+}
+(async () => {
+await DuttCustomerWeb.prepareOfflineAssets();
+await _flutter.loader.load({
   config: { hostElement: document.getElementById('flutter-host'), canvasKitBaseUrl: 'canvaskit/' },
   onEntrypointLoaded: async engineInitializer => {
+    try {
     const app = await engineInitializer.initializeEngine({
       hostElement: document.getElementById('flutter-host'),
       canvasKitBaseUrl: 'canvaskit/'
     });
     document.getElementById('startup')?.remove();
     await app.runApp();
+    } catch (error) { showCustomerStartupRetry(error); }
   }
 });
+})().catch(showCustomerStartupRetry);

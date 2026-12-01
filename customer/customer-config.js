@@ -4,5 +4,5 @@ globalThis.DUTT_CUSTOMER_CONFIG = Object.freeze({
   mapsApiKey: 'AIzaSyDF2D-ORJlvcf-iS5IUcIKrY0yxUc8LkeU',
   vapidKey: 'BNpBlvjB3Mu0DMjhkkfYqNVH9zzR8Z0JtQlQVHq29V2jNFMnTJr5epsT_dseEdFaKw6Ql_edwCXFAPeBA347MBg',
   googlePayWebApproved: false,
-  release: 'customer-pwa-a32a553ff6473370'
+  release: 'customer-pwa-79b882858f943946'
 });
