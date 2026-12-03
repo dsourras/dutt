@@ -3,7 +3,7 @@
   const config = root.DUTT_CUSTOMER_CONFIG || {};
   const pending = new Map(), cache = new Map();
   const MAX_CACHE = 80, CACHE_MS = 3 * 60 * 1000;
-  let mapsPromise, installPrompt, checkoutWindow;
+  let mapsPromise, checkoutWindow;
   let checkoutOpened = false, notificationClickCallback, watchingNotificationClicks = false;
   let googlePayScript;
   let googlePayActive = false;
@@ -95,10 +95,7 @@
     pending.set(key, task); return task;
   }
   async function install() {
-    if (!installPrompt) return false;
-    const prompt = installPrompt; installPrompt = null;
-    document.getElementById('install-app').hidden = true;
-    await prompt.prompt(); return (await prompt.userChoice).outcome === 'accepted';
+    return root.DuttInstall ? root.DuttInstall.install() : false;
   }
   function reserveCheckout() {
     if (checkoutWindow && !checkoutWindow.closed) return;
@@ -242,12 +239,10 @@
   root.DuttCustomerWeb = api;
   if (typeof module !== 'undefined') module.exports = api;
   if (typeof document === 'undefined') return;
-  root.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; document.getElementById('install-app').hidden = false; });
-  root.addEventListener('appinstalled', () => { installPrompt = null; document.getElementById('install-app').hidden = true; });
   function connection() { document.getElementById('connection-status').hidden = navigator.onLine; }
   root.addEventListener('online', connection); root.addEventListener('offline', connection);
   root.addEventListener('DOMContentLoaded', async () => {
-    connection(); document.getElementById('install-app')?.addEventListener('click', () => void install());
+    connection();
     if (!('serviceWorker' in navigator) || !root.isSecureContext) return;
     try {
       const registration = await registerCustomerWorker();

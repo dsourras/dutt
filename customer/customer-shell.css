@@ -7,6 +7,22 @@ body { display: flex; flex-direction: column; }
 #customer-toolbar button { min-height: 30px; border: 1px solid #cecece; border-radius: 4px; background: #fff; color: #1c1c1e; padding: 4px 10px; cursor: pointer; font: inherit; }
 #customer-toolbar button:focus-visible { outline: 2px solid #167459; outline-offset: 2px; }
 #customer-toolbar [hidden] { display: none; }
+#customer-toolbar #install-app { display: inline-flex; align-items: center; gap: 7px; background: #ffd400; border-color: #e6bf00; color: #141414; font-weight: 700; }
+#customer-toolbar #install-app[hidden] { display: none; }
+#install-app img { flex: 0 0 24px; }
+#install-dialog { box-sizing: border-box; width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 28px; border: 1px solid #d5d5d5; border-radius: 8px; color: #1c1c1e; background: #fff; font-family: Arial, sans-serif; letter-spacing: 0; }
+#install-dialog::backdrop { background: rgb(0 0 0 / 48%); }
+#install-dialog h2 { font-size: 22px; line-height: 1.3; margin: 18px 0 14px; }
+#install-dialog p { font-size: 16px; line-height: 1.55; margin: 0 0 16px; overflow-wrap: anywhere; }
+#install-dialog #install-note { color: #565656; font-size: 14px; }
+.install-logo { display: block; border-radius: 8px; }
+.install-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.install-actions button { min-height: 42px; padding: 10px 14px; border: 1px solid #ccc; border-radius: 4px; background: #fff; color: #1c1c1e; font: inherit; cursor: pointer; }
+#install-confirm { background: #ffd400; border-color: #e6bf00; font-weight: 700; }
+.install-actions button:focus-visible { outline: 2px solid #167459; outline-offset: 3px; }
+#customer-toolbar { flex-wrap: wrap; }
+#customer-toolbar > span:nth-child(2) { min-width: 35px; }
+#install-app span { overflow-wrap: anywhere; }
 #connection-status { color: #9c3428; }
 #flutter-host { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
 #startup { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 20px; }

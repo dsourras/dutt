@@ -741,6 +741,22 @@
       grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
     }
 
+    #apps > .apps-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #apps .app-card { display: flex; flex-direction: column; align-items: flex-start; }
+    #apps .app-card h3 { letter-spacing: 0; line-height: 1.4; }
+    #apps .app-card .download-buttons { margin-top: auto; padding-top: 26px; max-width: 100%; }
+    .desktop-download {
+      display: inline-flex; align-items: center; gap: 12px; max-width: 100%;
+      min-height: 60px; padding: 8px 14px; border: 1px solid #ffd400;
+      border-radius: 8px; background: #ffd400; color: #141414;
+      font-weight: 750; line-height: 1.35; letter-spacing: 0;
+    }
+    .desktop-download img { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 4px; }
+    .desktop-download span { min-width: 0; overflow-wrap: anywhere; }
+    .desktop-download:hover { background: #ffe15e; border-color: #ffe15e; }
+    .desktop-download:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+    @media (max-width: 1100px) { #apps > .apps-grid { grid-template-columns: 1fr; } }
+
     .feature-card,
     .info-card,
     .app-card,
@@ -2251,12 +2267,17 @@
             </a>
           </div>
         </div>
+        <div class="app-card glass-card" aria-labelledby="computer-app-title">
+          <h3 id="computer-app-title" data-i18n="computerTitle">DUTT for your computer</h3>
+          <p data-i18n="computerPlatforms">Windows, macOS and Linux</p>
+          <div class="download-buttons">
+            <a class="desktop-download" href="customer/?install=1">
+              <img src="customer/icons/Icon-192.png" width="44" height="44" alt="">
+              <span data-i18n="computerOpen">Install DUTT</span>
+            </a>
+          </div>
+        </div>
       </div>
-
-      <section class="section" aria-labelledby="computer-app-title" style="padding-top:24px;padding-bottom:24px">
-        <h3 id="computer-app-title" data-i18n="computerTitle">DUTT Customer for your computer</h3>
-        <a class="btn btn-primary" href="customer/" data-i18n="computerOpen">Open / Install DUTT Customer</a>
-      </section>
 
       <section class="section reveal" id="drivers">
         <h2 class="section-title" data-i18n="joinTitle">Join as a driver.</h2>
@@ -2640,8 +2661,9 @@
         appsTitle: "Download the apps.",
         androidTitle: "Android app",
         navComputer: "Computer",
-        computerTitle: "DUTT Customer for your computer",
-        computerOpen: "Open / Install DUTT Customer",
+        computerTitle: "DUTT for your computer",
+        computerOpen: "Install DUTT",
+        computerPlatforms: "Windows, macOS and Linux",
         androidText: "Give Android users a direct path to install dutt and start using the platform immediately.",
         androidBtn: "Get it on Google Play",
         iosTitle: "iPhone app",
@@ -2823,8 +2845,9 @@
         appsTitle: "Κατέβασε τις εφαρμογές.",
         androidTitle: "Android εφαρμογή",
         navComputer: "Υπολογιστής",
-        computerTitle: "DUTT Customer για τον υπολογιστή",
-        computerOpen: "Άνοιγμα / Εγκατάσταση DUTT Customer",
+        computerTitle: "DUTT για τον υπολογιστή",
+        computerOpen: "Εγκατάσταση DUTT",
+        computerPlatforms: "Windows, macOS και Linux",
         androidText: "Δώσε στους χρήστες Android έναν άμεσο τρόπο να εγκαταστήσουν το dutt και να ξεκινήσουν αμέσως.",
         androidBtn: "Λήψη από Google Play",
         iosTitle: "iPhone εφαρμογή",

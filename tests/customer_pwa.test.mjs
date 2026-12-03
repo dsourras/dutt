@@ -8,8 +8,10 @@ test('computer PWA is reachable from desktop navigation and the shared mobile dr
   assert.match(html, /querySelectorAll\("\.nav-links a, \.nav-business-signup, \.nav-right > a"\)/);
 });
 test('the computer installation action is explicit in both website languages', () => {
-  assert.match(html, /href="customer\/" data-i18n="computerOpen"/);
-  for (const key of ['navComputer', 'computerTitle', 'computerOpen']) {
+  assert.match(html, /class="desktop-download" href="customer\/\?install=1"/);
+  assert.match(html, /<span data-i18n="computerOpen">Install DUTT<\/span>/);
+  assert.doesNotMatch(html, /computer(?:Title|Open): "[^"\n]*Customer/);
+  for (const key of ['navComputer', 'computerTitle', 'computerOpen', 'computerPlatforms']) {
     assert.equal((html.match(new RegExp(key + ':', 'g')) || []).length, 2);
   }
 });
@@ -17,6 +19,7 @@ test('the computer installation action is explicit in both website languages', (
 test('published application has a standalone identity and real install icons', () => {
   const manifest = JSON.parse(asset('manifest.json'));
   assert.equal(manifest.id, '/customer/');
+  assert.equal(manifest.name, 'DUTT');
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.scope, './');
   for (const icon of manifest.icons) {
