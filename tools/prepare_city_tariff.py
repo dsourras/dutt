@@ -84,7 +84,7 @@ for city, (name, _) in NAMES.items():
 
 pdf = OUT / (f"DUTT-City-Tariff-{effective.isoformat()}.pdf" if effective else "DUTT-City-Tariff-Draft.pdf")
 SimpleDocTemplate(str(pdf), pagesize=A4, leftMargin=39, rightMargin=39, topMargin=34,
-                  bottomMargin=50, title="DUTT | Τιμοκατάλογος ανά πόλη (προσχέδιο)").build(
+                  bottomMargin=50, title="DUTT | Τιμοκατάλογος ανά πόλη" + ("" if effective else " (προσχέδιο)")).build(
     story, onFirstPage=footer, onLaterPages=footer
 )
 print(pdf)

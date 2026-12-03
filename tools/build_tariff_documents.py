@@ -19,6 +19,7 @@ from pypdf import PdfReader
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "documents"
 parser = argparse.ArgumentParser()
+parser.add_argument("--larisa-release", action="store_true")
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--city-preview", action="store_true")
 mode.add_argument("--city-effective-date", type=date.fromisoformat)
@@ -154,7 +155,7 @@ for slug, stem, title, current, new in (
     ("service-terms", "DUTT-Service-Terms", "Σύμβαση Όρων Παροχής", "1.6", "1.7"),
     ("consumer-charter", "DUTT-Consumer-Charter", "Χάρτης Υποχρεώσεων προς τον Χρήστη-Καταναλωτή", "1.5", "1.6"),
 ):
-    version = new if city else current
+    version = ("1.8" if slug == "service-terms" else "1.7") if args.larisa_release else (new if city else current)
     suffix = f"v{version}-{effective.isoformat()}" if effective else (
         "city-tariff-preview" if city else f"v{version}-2026-11-07"
     )

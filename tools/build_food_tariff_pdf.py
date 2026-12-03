@@ -1,6 +1,7 @@
 """Build and verify the public food-business tariff, without editing filed documents."""
 import json
 import re
+import os
 from pathlib import Path
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_RIGHT
@@ -12,11 +13,13 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from pypdf import PdfReader
 
 root = Path(__file__).resolve().parents[1]
-data = json.loads((root / "documents/food-tariff-2026-11-24.json").read_text(encoding="utf-8"))
+date = os.environ.get("DUTT_TARIFF_DOCUMENT_DATE", "2026-11-24")
+assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", date)
+data = json.loads((root / f"documents/food-tariff-{date}.json").read_text(encoding="utf-8"))
 pdfmetrics.registerFont(TTFont("Arial", "C:/Windows/Fonts/arial.ttf"))
 pdfmetrics.registerFont(TTFont("ArialBold", "C:/Windows/Fonts/arialbd.ttf"))
 pdfmetrics.registerFontFamily("Arial", normal="Arial", bold="ArialBold", italic="Arial", boldItalic="ArialBold")
-dest = root / "documents/DUTT-Food-Tariff-2026-11-24.pdf"
+dest = root / f"documents/DUTT-Food-Tariff-{date}.pdf"
 styles = {"title": ParagraphStyle("title", fontName="ArialBold", fontSize=19, leading=23, spaceAfter=7),
           "body": ParagraphStyle("body", fontName="Arial", fontSize=9, leading=12, spaceAfter=5),
           "note": ParagraphStyle("note", fontName="Arial", fontSize=8, leading=10, spaceAfter=5)}
@@ -33,11 +36,18 @@ copy = [
      "Failed delivery: direct return to the original store, without a DUTT Point or a second delivery attempt. DUTT bears the return cost, with no additional return charge to the store. The original delivery charge remains payable. General service terms apply.")]
 story = []
 for index, (title, headers, first, subtitle, distance, conditions, returns) in enumerate(copy):
+    subtitle = ("Τιμές EUR: χωρίς ΦΠΑ / με ΦΠΑ 24%. Δημοσίευση: " + "/".join(reversed(date.split("-"))) + ".") if index == 0 else ("Prices in EUR: net / total including 24% VAT. Published: " + date + ".")
     if index:
         story.append(PageBreak())
     story.extend([Paragraph("DUTT | " + title, styles["title"]), Paragraph(subtitle, styles["body"]), Spacer(1, 5)])
-    rows = [headers] + [[first if row["km"] == 1 else str(row["km"])] + [f"{row['netCents'][city] / 100:.2f}".replace(".", ",") for city in data["cities"]] for row in data["rows"]]
-    table = Table(rows, colWidths=[120, 120, 140, 120], repeatRows=1, rowHeights=[24] + [12] * 40)
+    labels = ("Χωρίς ΦΠΑ", "Με ΦΠΑ") if index == 0 else ("Net", "VAT incl.")
+    head_style = ParagraphStyle("food-header", fontName="ArialBold", fontSize=7.5, leading=9)
+    heading = [Paragraph("km", head_style)] + [Paragraph(city + "<br/>" + label, head_style) for city in headers[1:] for label in labels]
+    rows = [heading] + [[first if row["km"] == 1 else str(row["km"])] +
+                      [f"{amount / 100:.2f}".replace(".", ",") for city in data["cities"]
+                       for amount in (row["netCents"][city], (row["netCents"][city] * 124 + 50) // 100)]
+                      for row in data["rows"]]
+    table = Table(rows, colWidths=[50] + [75] * 6, repeatRows=1, rowHeights=[32] + [12] * 40)
     table.setStyle(TableStyle([("FONTNAME", (0, 0), (-1, -1), "Arial"), ("FONTSIZE", (0, 0), (-1, -1), 8.5),
         ("FONTNAME", (0, 0), (-1, 0), "ArialBold"), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f3d20a")),
         ("ALIGN", (1, 0), (-1, -1), "RIGHT"), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
@@ -52,11 +62,12 @@ def footer(canvas, doc):
     canvas.drawRightString(A4[0] - 48, 25, str(doc.page))
 
 SimpleDocTemplate(str(dest), pagesize=A4, leftMargin=47, rightMargin=47, topMargin=35, bottomMargin=40,
-                  title="DUTT - Food Business Tariff - 24/11/2026", author="DUTT").build(story, onFirstPage=footer, onLaterPages=footer)
+                  title=f"DUTT - Food Business Tariff - {date}", author="DUTT").build(story, onFirstPage=footer, onLaterPages=footer)
 pages = PdfReader(dest).pages
 assert len(pages) == 2, len(pages)
-expected = [row["netCents"][city] for row in data["rows"] for city in data["cities"]]
+expected = [amount for row in data["rows"] for city in data["cities"]
+            for amount in (row["netCents"][city], (row["netCents"][city] * 124 + 50) // 100)]
 for page in pages:
     actual = [int(value.replace(",", "")) for value in re.findall(r"\d+,\d{2}", page.extract_text())]
     assert actual == expected
-print("Two PDF pages verified: every city price matches the public net tariff.")
+print("Two PDF pages verified: every net and VAT-inclusive city price matches the public tariff.")

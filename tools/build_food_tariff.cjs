@@ -1,8 +1,10 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const backend = path.resolve(process.argv[2] || "../dutt-backend-aade-registry-dev-20261121");
-const { TABLES, merchantFeeCents } = require(path.join(backend, "services/foodTariffAmounts.js"));
-const root = path.resolve(__dirname, ".."), date = "2026-11-24";
+const { TABLES, merchantFeeCents } = require(path.join(backend, "services/foodTariff.js"));
+const root = path.resolve(__dirname, ".."), date = process.env.DUTT_TARIFF_DOCUMENT_DATE || "2026-11-24";
+if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw Error("Invalid document date");
+const displayDate = date.split("-").reverse().join("/");
 const data = { schemaVersion: 1, publishedOn: date, currency: "EUR", vatIncluded: false,
   distanceBasis: "road_route_meters", minimumBillableMeters: 1000, maximumMeters: 40000,
   interpolation: "linear_per_meter_rounded_up_to_cent", cities: Object.keys(TABLES),
@@ -12,7 +14,7 @@ const fingerprint = crypto.createHash("sha256").update(JSON.stringify(data)).dig
 const jsonName = `food-tariff-${date}.json`, pdfName = `DUTT-Food-Tariff-${date}.pdf`;
 fs.writeFileSync(path.join(root, "documents", jsonName), JSON.stringify(data, null, 2) + "\n");
 const text = (el, en) => `<span lang="el">${el}</span><span lang="en">${en}</span>`;
-const rows = data.rows.map(row => `<tr><th scope="row">${row.km === 1 ? text("έως 1", "up to 1") : row.km}</th>${data.cities.map(city => `<td data-city="${city}" data-net-cents="${row.netCents[city]}">${(row.netCents[city] / 100).toFixed(2).replace(".", ",")} €</td>`).join("")}</tr>`).join("\n");
+const rows = data.rows.map(row => `<tr><th scope="row">${row.km === 1 ? text("έως 1", "up to 1") : row.km}</th>${data.cities.map(city => `<td data-city="${city}" data-net-cents="${row.netCents[city]}">${(row.netCents[city] / 100).toFixed(2).replace(".", ",")} €<br><small>${(Math.round(row.netCents[city] * 1.24) / 100).toFixed(2).replace(".", ",")} € ${text("με ΦΠΑ", "incl. VAT")}</small></td>`).join("")}</tr>`).join("\n");
 const html = `<!doctype html>
 <html lang="el" data-language="el">
 <head>
@@ -39,7 +41,7 @@ html[data-language="el"] [lang="en"],html[data-language="en"] [lang="el"]{displa
 <body>
 <header class="nav"><div class="wrap"><a class="brand" href="/"><img src="logo_white1.png" alt="DUTT" width="150" height="56"></a><div class="languages" aria-label="Language"><button type="button" data-language="el" aria-pressed="true">EL</button><button type="button" data-language="en" aria-pressed="false">EN</button></div></div></header>
 <main class="wrap" data-tariff-sha256="${fingerprint}">
-<p class="meta muted">${text("Δημοσίευση: 24/11/2026", "Published: 24 November 2026")}</p>
+<p class="meta muted">${text("Δημοσίευση: " + displayDate, "Published: " + date)}</p>
 <h1>${text("Τιμοκατάλογος εστίασης", "Food Business Tariff")}</h1>
 <p class="lead">${text("Λάρισα · Θεσσαλονίκη · Αθήνα", "Larisa · Thessaloniki · Athens")}</p>
 <p><strong>${text("Καθαρές τιμές, χωρίς ΦΠΑ.", "Net prices, excluding VAT.")}</strong> ${text("Χρέωση καταστήματος ανά διαδρομή με δίκυκλο, εντός της ίδιας πόλης.", "Store charge per two-wheeler delivery route within the same city.")}</p>
@@ -60,5 +62,6 @@ function setLanguage(lang){if(!["el","en"].includes(lang))lang="el";document.doc
 document.querySelectorAll("button[data-language]").forEach(b=>b.addEventListener("click",()=>setLanguage(b.dataset.language)));try{setLanguage(localStorage.getItem("dutt_lang")||"el")}catch{setLanguage("el")}
 </script>
 </body></html>\n`;
-fs.writeFileSync(path.join(root, "food-tariff.html"), html);
+const target = date === "2026-12-04" ? `documents/food-tariff-${date}.html` : "food-tariff.html";
+fs.writeFileSync(path.join(root, target), html.replace('src="logo_white1.png"', 'src="/logo_white1.png"').replace('href="favicon.png"', 'href="/favicon.png"').replace('href="documents/', 'href="/documents/'));
 console.log(JSON.stringify({ rows: data.rows.length, prices: data.rows.length * data.cities.length, fingerprint }));
