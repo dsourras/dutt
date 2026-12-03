@@ -6,6 +6,7 @@
   let mapsPromise, installPrompt, checkoutWindow;
   let checkoutOpened = false, notificationClickCallback, watchingNotificationClicks = false;
   let googlePayScript;
+  let googlePayActive = false;
   let workerRegistration;
   const base = () => new URL('./', document.baseURI);
   function registerCustomerWorker() {
@@ -172,42 +173,66 @@
   async function authorizeGooglePay(raw) {
     const request = JSON.parse(raw);
     const data = request.config;
-    if (!data || !Number.isFinite(request.amount) || request.amount <= 0) throw new Error('invalid_google_pay_request');
+    const cents = Math.round(request.amount * 100);
+    if (!data || !['TEST', 'PRODUCTION'].includes(data.environment) || !Number.isFinite(request.amount) || !Number.isSafeInteger(cents) || cents <= 0) throw new Error('invalid_google_pay_request');
     if (data.environment === 'PRODUCTION' && config.googlePayWebApproved !== true) throw new Error('google_pay_web_approval_required');
+    if (googlePayActive) throw new Error('google_pay_in_progress');
+    googlePayActive = true;
+    try {
     if (!root.google?.payments?.api?.PaymentsClient) {
       googlePayScript ??= new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        const timer = setTimeout(() => { googlePayScript = null; reject(new Error('google_pay_timeout')); }, 12000);
+        const fail = code => {
+          clearTimeout(timer); script.onload = null; script.onerror = null;
+          script.remove(); googlePayScript = null; reject(new Error(code));
+        };
+        const timer = setTimeout(() => fail('google_pay_timeout'), 12000);
         script.src = 'https://pay.google.com/gp/p/js/pay.js'; script.async = true;
-        script.onload = () => { clearTimeout(timer); resolve(); };
-        script.onerror = () => { clearTimeout(timer); googlePayScript = null; reject(new Error('google_pay_unavailable')); };
+        script.onload = () => {
+          if (!root.google?.payments?.api?.PaymentsClient) return fail('google_pay_unavailable');
+          clearTimeout(timer); resolve();
+        };
+        script.onerror = () => fail('google_pay_unavailable');
         document.head.append(script);
       });
       await googlePayScript;
     }
     const client = new root.google.payments.api.PaymentsClient({ environment: data.environment });
-    const readiness = await client.isReadyToPay({ apiVersion: 2, apiVersionMinor: 0, allowedPaymentMethods: data.allowedPaymentMethods });
-    if (!readiness.result) throw new Error('google_pay_unavailable');
+    let readinessTimer;
+    const readiness = await Promise.race([
+      client.isReadyToPay({ apiVersion: 2, apiVersionMinor: 0, allowedPaymentMethods: data.allowedPaymentMethods }),
+      new Promise((_, reject) => { readinessTimer = setTimeout(() => reject(new Error('google_pay_timeout')), 12000); })
+    ]).finally(() => clearTimeout(readinessTimer));
+    if (readiness?.result !== true) throw new Error('google_pay_unavailable');
     const paymentRequest = { ...data, transactionInfo: { ...data.transactionInfo,
       totalPriceStatus: 'FINAL', totalPrice: request.amount.toFixed(2), totalPriceLabel: request.label || 'DUTT' } };
     delete paymentRequest.environment;
+    const locale = request.languageCode === 'en' ? 'en' : 'el';
     // The browser requires a fresh user gesture after the order/quote awaits.
     // An official Google Pay button provides that gesture without weakening
     // popup protection or starting a charge before the backend verifies it.
-    return new Promise((resolve, reject) => {
+    return await new Promise((resolve, reject) => {
       const dialog = document.createElement('dialog'); dialog.className = 'customer-payment-dialog';
       const heading = document.createElement('h2'); heading.textContent = 'Google Pay';
-      const amount = document.createElement('p'); amount.textContent = new Intl.NumberFormat('el-GR', { style: 'currency', currency: 'EUR' }).format(request.amount);
-      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = '\u0391\u03ba\u03cd\u03c1\u03c9\u03c3\u03b7';
-      let completed = false;
+      const amount = document.createElement('p'); amount.textContent = new Intl.NumberFormat(locale === 'en' ? 'en-GB' : 'el-GR', { style: 'currency', currency: 'EUR' }).format(request.amount);
+      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = locale === 'en' ? 'Cancel' : '\u0391\u03ba\u03cd\u03c1\u03c9\u03c3\u03b7';
+      let completed = false, paymentStarted = false;
       const finish = (error, value) => { if (completed) return; completed = true; clearTimeout(timer); dialog.close(); dialog.remove(); error ? reject(error) : resolve(JSON.stringify(value)); };
       const timer = setTimeout(() => finish(new Error('google_pay_timeout')), 120000);
-      const button = client.createButton({ buttonColor: 'black', buttonType: 'pay', buttonLocale: 'el',
-        onClick: () => { client.loadPaymentData(paymentRequest).then(value => finish(null, value), error => finish(error)); } });
-      cancel.addEventListener('click', () => finish(new Error('google_pay_cancelled')));
-      dialog.addEventListener('cancel', event => { event.preventDefault(); finish(new Error('google_pay_cancelled')); });
-      dialog.append(heading, amount, button, cancel); document.body.append(dialog); dialog.showModal();
+      try {
+        const button = client.createButton({ buttonColor: 'black', buttonType: 'pay', buttonLocale: locale,
+          onClick: () => {
+            if (completed || paymentStarted) return;
+            paymentStarted = true; button.disabled = true;
+            try { Promise.resolve(client.loadPaymentData(paymentRequest)).then(value => finish(null, value), error => finish(error)); }
+            catch (error) { finish(error); }
+          } });
+        cancel.addEventListener('click', () => finish(new Error('google_pay_cancelled')));
+        dialog.addEventListener('cancel', event => { event.preventDefault(); finish(new Error('google_pay_cancelled')); });
+        dialog.append(heading, amount, button, cancel); document.body.append(dialog); dialog.showModal();
+      } catch (error) { finish(error); }
     });
+    } finally { googlePayActive = false; }
   }
   const api = { loadMaps, geocode, install, prepareOfflineAssets, reserveCheckout, openCheckout, closeCheckout, closeUnusedCheckout, showNotification, watchNotificationClicks, setPushSession, authorizeGooglePay,
     googlePayEnabled: () => config.googlePayWebApproved === true,
