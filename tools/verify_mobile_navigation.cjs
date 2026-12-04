@@ -183,7 +183,7 @@ async function main() {
   const results = [], errors = [], externalRequests = [], existingPageOverflows = [];
   try {
     browser = await chromium.launch({ headless: true, channel: process.env.DUTT_NAV_BROWSER || undefined });
-    for (const width of [320, 360, 390, 480, 760, 900, 901, 1024, 1440]) {
+    for (const width of [320, 360, 390, 480, 760, 900, 901, 1024, 1440, 1600, 1601, 1920]) {
       for (const language of ["el", "en"]) {
         for (const scale of [1, 2]) {
           const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: "reduce", hasTouch: width <= 900 });
