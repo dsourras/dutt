@@ -7,6 +7,92 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { chromium } = require(process.env.DUTT_PLAYWRIGHT_MODULE || "playwright");
 
+async function verifyInstallEntry(browser, origin, output) {
+  const results = [];
+  async function context(options = {}) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', ...options });
+    await ctx.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== origin) return route.abort();
+      // Exercise the real installation shell without starting Flutter or provider IO.
+      if (/\/(flutter_bootstrap|customer-runtime)\.js$/.test(url.pathname)) return route.fulfill({ contentType: 'text/javascript', body: '' });
+      return route.continue();
+    });
+    return ctx;
+  }
+  for (const [platform, userAgent, expected] of [
+    ['edge-windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/145.0 Safari/537.36 Edg/145.0', /browser/],
+    ['firefox-windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Gecko/20100101 Firefox/145.0', /Firefox/],
+    ['safari-macos', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1 Version/18.0 Safari/605.1', /Dock/],
+    ['firefox-linux', 'Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/145.0', /browser/],
+  ]) {
+    for (const language of ['el', 'en']) {
+      const ctx = await context({ userAgent, locale: language });
+      try {
+        const page = await ctx.newPage();
+        await page.goto(origin);
+        await page.locator(`.lang-btn[data-lang="${language}"]`).click();
+        await page.locator('.nav-install').focus();
+        await page.keyboard.press('Enter');
+        await page.locator('#install-dialog').waitFor({ state: 'visible' });
+        assert.match(await page.locator('#install-instructions').innerText(), expected);
+        assert.equal(await page.locator('#install-app').isVisible(), true);
+        assert.equal(await page.locator('#install-confirm').isVisible(), false);
+        assert.equal(new URL(page.url()).searchParams.has('install'), false);
+        assert.equal(await page.locator('#install-dialog').getAttribute('lang'), language);
+        assert.equal(await page.locator('#install-dialog').evaluate(dialog => dialog.scrollWidth > dialog.clientWidth), false);
+        await page.screenshot({ path: path.join(output, `install-guidance-${platform}-${language}.png`) });
+        await page.locator('#install-close').click();
+        assert.equal(await page.locator('#install-dialog').isVisible(), false);
+        await page.locator('#install-app').click();
+        await page.locator('#install-dialog').waitFor({ state: 'visible' });
+        results.push({ test: 'header-to-install-dialog', platform, language, passed: true, layer: 'real-Chrome-component-flow-with-simulated-user-agent' });
+      } finally { await ctx.close(); }
+    }
+  }
+  for (const outcome of ['accepted', 'dismissed', 'error', 'pending-double-click']) {
+    const ctx = await context();
+    try {
+      const page = await ctx.newPage();
+      await page.goto(`${origin}/customer/?install=1&orderId=synthetic&lang=en`);
+      await page.locator('#install-dialog').waitFor({ state: 'visible' });
+      assert.equal(new URL(page.url()).searchParams.get('orderId'), 'synthetic');
+      assert.equal(new URL(page.url()).searchParams.get('lang'), 'en');
+      await page.evaluate(outcome => {
+        window.installPromptCalls = 0;
+        const event = new Event('beforeinstallprompt', { cancelable: true });
+        event.prompt = async () => { window.installPromptCalls++; if (outcome === 'error') throw Error('synthetic unavailable prompt'); };
+        event.userChoice = outcome === 'pending-double-click' ? new Promise(resolve => { window.resolveInstallChoice = resolve; }) : Promise.resolve({ outcome });
+        window.dispatchEvent(event);
+      }, outcome);
+      await page.locator('#install-confirm').click();
+      if (outcome === 'pending-double-click') {
+        assert.equal(await page.locator('#install-app').isDisabled(), true);
+        assert.deepEqual(await page.evaluate(() => Promise.all([DuttInstall.install(), DuttInstall.install()])), [false, false]);
+        await page.evaluate(() => window.resolveInstallChoice({ outcome: 'accepted' }));
+      }
+      const accepted = outcome === 'accepted' || outcome === 'pending-double-click';
+      await page.waitForFunction(accepted => document.querySelector('#install-app').hidden === accepted && !document.querySelector('#install-app').disabled, accepted);
+      assert.equal(await page.evaluate(() => window.installPromptCalls), 1);
+      assert.equal(await page.locator('#install-dialog').isVisible(), !accepted);
+      results.push({ test: outcome, passed: true, layer: 'real-Chrome-shell-with-mocked-native-prompt-not-OS-installation' });
+    } finally { await ctx.close(); }
+  }
+  const standalone = await context();
+  try {
+    await standalone.addInitScript(() => {
+      const original = window.matchMedia.bind(window);
+      window.matchMedia = query => query === '(display-mode: standalone)' ? { matches: true, addEventListener() {} } : original(query);
+    });
+    const page = await standalone.newPage();
+    await page.goto(`${origin}/customer/?install=1`);
+    assert.equal(await page.locator('#install-app').isVisible(), false);
+    assert.equal(await page.locator('#install-dialog').isVisible(), false);
+    results.push({ test: 'already-standalone', passed: true, layer: 'simulated-display-mode-not-OS-installation' });
+  } finally { await standalone.close(); }
+  return results;
+}
+
 async function main() {
   const root = path.resolve(__dirname, "..");
   const output = path.resolve(process.env.DUTT_NAV_EVIDENCE || "output/playwright/mobile-navigation");
@@ -36,7 +122,7 @@ async function main() {
   let browser;
   const results = [], errors = [], externalRequests = [], existingPageOverflows = [];
   try {
-    browser = await chromium.launch({ headless: true });
+    browser = await chromium.launch({ headless: true, channel: process.env.DUTT_NAV_BROWSER || undefined });
     for (const width of [320, 360, 390, 480, 760, 900, 901, 1024, 1440]) {
       for (const language of ["el", "en"]) {
         for (const scale of [1, 2]) {
@@ -52,10 +138,10 @@ async function main() {
             await page.goto(origin, { waitUntil: "networkidle" });
             await page.locator(`.lang-btn[data-lang="${language}"]`).click();
             if (scale === 2) await page.addStyleTag({ content: "html { font-size: 200%; }" });
-            const expected = await page.locator(".nav-links a, .nav-business-signup, .nav-right > a").evaluateAll(links => links.map(link => ({ href: link.getAttribute("href"), text: link.textContent })));
-            assert.equal(expected.length, 8);
+            const expected = await page.locator(".nav-links a, .nav-actions > a, .nav-right > a").evaluateAll(links => links.map(link => ({ href: link.getAttribute("href"), text: link.textContent })));
+            assert.equal(expected.length, 9);
             assert.deepEqual(await page.locator(".mobile-menu-links a").evaluateAll(links => links.map(link => ({ href: link.getAttribute("href"), text: link.textContent }))), expected);
-            assert.deepEqual(await page.locator('.nav-inner > a, .nav-right, .nav-menu-toggle').evaluateAll(elements => elements.filter(element => element.getBoundingClientRect().width).filter(element => {
+            assert.deepEqual(await page.locator('.nav-inner > a, .nav-actions, .nav-actions > a, .nav-right, .nav-menu-toggle').evaluateAll(elements => elements.filter(element => element.getBoundingClientRect().width).filter(element => {
               const bounds = element.getBoundingClientRect();
               return bounds.left < -1 || bounds.right > innerWidth + 1;
             }).map(element => element.className)), [], `Header overflow: ${width}/${language}/${scale}`);
@@ -75,6 +161,15 @@ async function main() {
             const toggle = page.locator(".nav-menu-toggle"), menu = page.locator("#mobile-navigation");
             assert.equal(await toggle.isVisible(), width <= 900);
             assert.equal(await page.locator(".nav-business-signup").isVisible(), true);
+            const install = page.locator('.nav-install');
+            assert.equal(await install.isVisible(), true);
+            assert.equal(await install.getAttribute('href'), 'customer/?install=1');
+            assert.equal(await install.innerText(), language === 'el' ? 'Εγκατάσταση DUTT' : 'Install DUTT');
+            assert.equal(await install.locator('img').evaluate(image => image.complete && image.naturalWidth > 0), true);
+            assert.equal(await page.locator('.nav-actions').evaluate(group => {
+              const [install, business] = [...group.children].map(element => element.getBoundingClientRect());
+              return install.right > business.left + 1 && install.left < business.right - 1 && install.bottom > business.top + 1 && install.top < business.bottom - 1;
+            }), false, `Header actions overlap: ${width}/${language}/${scale}`);
             if (width <= 900) {
               assert.equal(await menu.isVisible(), false);
               await toggle.click();
@@ -134,15 +229,19 @@ async function main() {
         }
       }
     }
+    const installationFlows = await verifyInstallEntry(browser, origin, output);
     assert.deepEqual(errors, [], "Browser application errors");
     const existingAssets = new Set([
       "https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg",
       "https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg",
     ]);
-    assert(externalRequests.every(url => existingAssets.has(url) || url.endsWith("/duttCustomerDatabaseCommand")), JSON.stringify([...new Set(externalRequests)]));
+    const blockedHostInjection = url => new URL(url).hostname === 'gc.kis.v2.scr.kaspersky-labs.com' && new URL(url).pathname === '/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js';
+    assert(externalRequests.every(url => existingAssets.has(url) || url.endsWith("/duttCustomerDatabaseCommand") || blockedHostInjection(url)), JSON.stringify([...new Set(externalRequests)]));
     const evidence = { passed: true, cases: results, applicationErrors: errors, productionRequestsSent: 0, existingPageOverflows,
       signupAvailabilityRequestsBlocked: externalRequests.filter(url => url.endsWith("/duttCustomerDatabaseCommand")).length,
-      existingBadgeRequestsBlocked: externalRequests.filter(url => existingAssets.has(url)).length, previewOrigin: origin };
+      existingBadgeRequestsBlocked: externalRequests.filter(url => existingAssets.has(url)).length,
+      hostAntivirusInjectionRequestsBlocked: externalRequests.filter(blockedHostInjection).length,
+      installationFlows, previewOrigin: origin };
     await fs.writeFile(path.join(output, "browser-verification.json"), JSON.stringify(evidence, null, 2) + "\n");
     console.log(JSON.stringify(evidence));
   } finally {

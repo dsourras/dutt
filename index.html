@@ -187,7 +187,15 @@
       background: rgba(255,255,255,0.06);
     }
 
-    .nav-business-signup {
+    .nav-actions {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .nav-business-signup,
+    .nav-install {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -200,13 +208,27 @@
       font-size: 0.95rem;
       font-weight: 700;
       text-align: center;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      letter-spacing: 0;
     }
+
+    .nav-install {
+      gap: 8px;
+      background: #fff;
+      border-color: #fff;
+      color: #111;
+    }
+
+    .nav-install img { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 4px; }
+    .nav-install:hover { background: #f0f0f0; }
 
     .nav-business-signup:hover {
       background: #ffe45c;
     }
 
-    .nav-business-signup:focus-visible {
+    .nav-business-signup:focus-visible,
+    .nav-install:focus-visible {
       outline: 2px solid #fff;
       outline-offset: 3px;
     }
@@ -1592,7 +1614,7 @@
         grid-row: 2;
       }
 
-      .nav-business-signup {
+      .nav-actions {
         grid-column: 2;
         grid-row: 1;
         justify-self: end;
@@ -1613,11 +1635,15 @@
         display: none;
       }
 
-      .nav-business-signup {
+      .nav-actions {
         grid-column: 1 / -1;
         grid-row: 2;
         justify-self: stretch;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+
+      .nav-actions > a { padding-inline: 10px; }
 
       .nav-right {
         grid-column: 2;
@@ -1949,13 +1975,18 @@
         <a href="#features" data-i18n="navFeatures">Features</a>
         <a href="#eshops" data-i18n="navEshops">E-shops</a>
         <a href="#apps" data-i18n="navApps">Apps</a>
-        <a href="customer/" data-i18n="navComputer">Computer</a>
         <a href="#drivers" data-i18n="navDrivers">Drivers</a>
         <a href="#investors" data-i18n="navInvestors">Investors</a>
         <a href="#contact" data-i18n="navContact">Contact</a>
       </div>
 
-      <a href="business/" class="nav-business-signup" data-i18n="businessSignup">Business registration</a>
+      <div class="nav-actions">
+        <a href="customer/?install=1" class="nav-install">
+          <img src="customer/icons/Icon-192.png" width="24" height="24" alt="" />
+          <span data-i18n="navComputer">Install DUTT</span>
+        </a>
+        <a href="business/" class="nav-business-signup" data-i18n="businessSignup">Business registration</a>
+      </div>
 
       <div class="nav-right">
         <div class="lang-switcher" aria-label="Language switcher">
@@ -2506,7 +2537,7 @@
     const mobileMenuLinks = mobileMenu.querySelector(".mobile-menu-links");
     const mobileLayout = window.matchMedia("(max-width: 900px)");
     // Reuse desktop destinations and translation keys so both menus stay in sync.
-    document.querySelectorAll(".nav-links a, .nav-business-signup, .nav-right > a").forEach((link) => {
+    document.querySelectorAll(".nav-links a, .nav-actions > a, .nav-right > a").forEach((link) => {
       const copy = link.cloneNode(true);
       copy.removeAttribute("class");
       mobileMenuLinks.append(copy);
@@ -2660,7 +2691,7 @@
         eshopPlatformNote: "Whatever the platform, every order runs through the same Dutt delivery lifecycle.",
         appsTitle: "Download the apps.",
         androidTitle: "Android app",
-        navComputer: "Computer",
+        navComputer: "Install DUTT",
         computerTitle: "DUTT for your computer",
         computerOpen: "Install DUTT",
         computerPlatforms: "Windows, macOS and Linux",
@@ -2844,7 +2875,7 @@
         eshopPlatformNote: "Όποια κι αν είναι η πλατφόρμα, κάθε παραγγελία ακολουθεί τον ίδιο κύκλο διανομής Dutt.",
         appsTitle: "Κατέβασε τις εφαρμογές.",
         androidTitle: "Android εφαρμογή",
-        navComputer: "Υπολογιστής",
+        navComputer: "Εγκατάσταση DUTT",
         computerTitle: "DUTT για τον υπολογιστή",
         computerOpen: "Εγκατάσταση DUTT",
         computerPlatforms: "Windows, macOS και Linux",

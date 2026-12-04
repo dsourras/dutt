@@ -16,7 +16,9 @@ test('business signup has its own direct entry in the main navigation', () => {
 test('the business entry stays outside groups hidden on mobile', () => {
   const right = nav.match(/<div class="nav-right">([\s\S]*)/)[1];
   assert.doesNotMatch(right, /nav-business-signup/);
-  assert.match(html, /\.nav-business-signup\s*\{[^}]*grid-column: 1 \/ -1;[^}]*grid-row: 2;[^}]*justify-self: stretch;/);
+  assert.match(nav, /<div class="nav-actions">[\s\S]*class="nav-business-signup"/);
+  assert.match(html, /\.nav-actions\s*\{[^}]*grid-column: 1 \/ -1;[^}]*grid-row: 2;[^}]*justify-self: stretch;/);
+  assert.doesNotMatch(html, /\.nav-actions\s*\{[^}]*display:\s*none/);
   assert.doesNotMatch(html, /\.nav-business-signup\s*\{[^}]*display:\s*none/);
   assert.match(html, /\.nav-business-signup:focus-visible/);
 });

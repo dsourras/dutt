@@ -3,9 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const asset = name => readFileSync(new URL('../customer/' + name, import.meta.url));
-test('computer PWA is reachable from desktop navigation and the shared mobile drawer', () => {
-  assert.match(html, /href="customer\/" data-i18n="navComputer"/);
-  assert.match(html, /querySelectorAll\("\.nav-links a, \.nav-business-signup, \.nav-right > a"\)/);
+test('installation is a visible header action outside the collapsed navigation', () => {
+  assert.match(html, /<a href="customer\/\?install=1" class="nav-install">/);
+  assert.match(html, /<span data-i18n="navComputer">Install DUTT<\/span>/);
+  assert.match(html, /navComputer: "Εγκατάσταση DUTT"/);
+  assert.match(html, /querySelectorAll\("\.nav-links a, \.nav-actions > a, \.nav-right > a"\)/);
+  const links = html.split('<div class="nav-links">')[1].split('</div>')[0];
+  assert.doesNotMatch(links, /navComputer|nav-install/);
+  assert.match(html, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
 });
 test('the computer installation action is explicit in both website languages', () => {
   assert.match(html, /class="desktop-download" href="customer\/\?install=1"/);

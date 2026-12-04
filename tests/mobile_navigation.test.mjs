@@ -12,7 +12,7 @@ test('mobile menu has a real button and a labelled modal drawer', () => {
 });
 
 test('drawer reuses all desktop destinations instead of a second manual list', () => {
-  assert.match(html, /querySelectorAll\("\.nav-links a, \.nav-business-signup, \.nav-right > a"\)/);
+  assert.match(html, /querySelectorAll\("\.nav-links a, \.nav-actions > a, \.nav-right > a"\)/);
   assert.match(html, /const copy = link\.cloneNode\(true\)/);
   assert.match(html, /copy\.removeAttribute\("class"\)/);
   assert.match(html, /mobileMenuLinks\.append\(copy\)/);
