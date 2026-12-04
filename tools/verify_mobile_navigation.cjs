@@ -93,6 +93,66 @@ async function verifyInstallEntry(browser, origin, output) {
   return results;
 }
 
+async function verifyDeviceDownloads(browser, origin, output) {
+  const results = [];
+  for (const [device, userAgent, width, mobile, ipadDesktop] of [
+    ['android-chrome', 'Mozilla/5.0 (Linux; Android 15) Chrome/145.0 Mobile Safari/537.36', 390, true],
+    ['android-firefox', 'Mozilla/5.0 (Android 15; Mobile) Gecko/145.0 Firefox/145.0', 360, true],
+    ['iphone-safari', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1 Version/18.0 Mobile Safari/605.1', 390, true],
+    ['ipad-desktop-mode', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1 Version/18.0 Safari/605.1', 1366, true, true],
+    ['narrow-windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/145.0 Safari/537.36', 360, false],
+    ['desktop-mac', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1 Version/18.0 Safari/605.1', 1440, false],
+  ]) {
+    for (const language of ['el', 'en']) {
+      const context = await browser.newContext({ userAgent, viewport: { width, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+      const pwaNavigations = [], errors = [];
+      try {
+        if (ipadDesktop) await context.addInitScript(() => {
+          Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' });
+          Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 });
+        });
+        await context.route('**/*', route => {
+          const request = route.request(), url = new URL(request.url());
+          if (url.origin !== origin || !['GET', 'HEAD'].includes(request.method())) return route.abort();
+          if (request.isNavigationRequest() && url.pathname.startsWith('/customer/')) pwaNavigations.push(url.href);
+          return route.continue();
+        });
+        const page = await context.newPage();
+        page.on('pageerror', error => errors.push(error.message));
+        await page.goto(origin, { waitUntil: 'networkidle' });
+        await page.locator(`.lang-btn[data-lang="${language}"]`).click();
+        const label = mobile ? 'Android / iPhone' : language === 'el' ? 'Εγκατάσταση για PC/Mac' : 'Install on PC/Mac';
+        assert.equal(await page.locator('.nav-install').innerText(), label);
+        assert.equal(await page.locator('.nav-install').getAttribute('href'), mobile ? '#apps' : 'customer/?install=1');
+        assert.equal(await page.locator('[data-computer-download]').isVisible(), !mobile);
+        const drawer = page.locator('#mobile-navigation [data-install-entry]');
+        assert.equal(await drawer.getAttribute('href'), mobile ? '#apps' : 'customer/?install=1');
+        assert.equal((await drawer.innerText()).trim(), label);
+        assert.equal(await page.locator('#availability').getAttribute('placeholder'), language === 'el' ? 'π.χ. απογεύματα ή Σαββατοκύριακα' : 'e.g. evenings or weekends');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+        await page.screenshot({ path: path.join(output, `device-${device}-${language}.png`) });
+        if (mobile) {
+          await page.locator('.nav-install').click();
+          assert.equal(new URL(page.url()).hash, '#apps');
+          assert.equal(new URL(page.url()).pathname, '/');
+          assert.equal(await page.locator('#apps a[href="https://play.google.com/store/apps/details?id=gr.dutt.customer"]').isVisible(), true);
+          assert.equal(await page.locator('#apps a[href="https://apps.apple.com/us/app/dutt/id6762260774"]').isVisible(), true);
+          if (width <= 900) {
+            await page.locator('.nav-menu-toggle').click();
+            await drawer.click();
+            await page.locator('#mobile-navigation').waitFor({ state: 'hidden' });
+            assert.equal(new URL(page.url()).hash, '#apps');
+          }
+          assert.deepEqual(pwaNavigations, []);
+        }
+        assert.deepEqual(errors, []);
+        results.push({ device, language, width, mobile, passed: true, pwaNavigations: pwaNavigations.length, layer: 'real-Chrome-DOM-flow-with-simulated-device-signals' });
+      } finally { await context.close(); }
+    }
+  }
+  return results;
+}
+
 async function main() {
   const root = path.resolve(__dirname, "..");
   const output = path.resolve(process.env.DUTT_NAV_EVIDENCE || "output/playwright/mobile-navigation");
@@ -164,7 +224,7 @@ async function main() {
             const install = page.locator('.nav-install');
             assert.equal(await install.isVisible(), true);
             assert.equal(await install.getAttribute('href'), 'customer/?install=1');
-            assert.equal(await install.innerText(), language === 'el' ? 'Εγκατάσταση DUTT' : 'Install DUTT');
+            assert.equal(await install.innerText(), language === 'el' ? 'Εγκατάσταση για PC/Mac' : 'Install on PC/Mac');
             assert.equal(await install.locator('img').evaluate(image => image.complete && image.naturalWidth > 0), true);
             assert.equal(await page.locator('.nav-actions').evaluate(group => {
               const [install, business] = [...group.children].map(element => element.getBoundingClientRect());
@@ -216,7 +276,10 @@ async function main() {
                 assert.equal(await toggle.getAttribute("aria-expanded"), "false");
               }
             } else {
-              assert.equal(await page.locator(".nav-links").isVisible(), true);
+              assert.equal(await page.locator(".nav-links").isVisible(), true, JSON.stringify(await page.locator(".nav-links").evaluate(element => ({
+                viewport: innerWidth, height: innerHeight, display: getComputedStyle(element).display,
+                bounds: element.getBoundingClientRect().toJSON(), fontSize: getComputedStyle(document.documentElement).fontSize,
+              }))));
             }
             if (width === 1440 && scale === 1) await page.screenshot({ path: path.join(output, `desktop-${language}.png`) });
             if (width === 390 && scale === 1) {
@@ -230,6 +293,7 @@ async function main() {
       }
     }
     const installationFlows = await verifyInstallEntry(browser, origin, output);
+    const deviceDownloadFlows = await verifyDeviceDownloads(browser, origin, output);
     assert.deepEqual(errors, [], "Browser application errors");
     const existingAssets = new Set([
       "https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg",
@@ -241,7 +305,7 @@ async function main() {
       signupAvailabilityRequestsBlocked: externalRequests.filter(url => url.endsWith("/duttCustomerDatabaseCommand")).length,
       existingBadgeRequestsBlocked: externalRequests.filter(url => existingAssets.has(url)).length,
       hostAntivirusInjectionRequestsBlocked: externalRequests.filter(blockedHostInjection).length,
-      installationFlows, previewOrigin: origin };
+      installationFlows, deviceDownloadFlows, previewOrigin: origin };
     await fs.writeFile(path.join(output, "browser-verification.json"), JSON.stringify(evidence, null, 2) + "\n");
     console.log(JSON.stringify(evidence));
   } finally {

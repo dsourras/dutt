@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const asset = name => readFileSync(new URL('../customer/' + name, import.meta.url));
 test('installation is a visible header action outside the collapsed navigation', () => {
-  assert.match(html, /<a href="customer\/\?install=1" class="nav-install">/);
-  assert.match(html, /<span data-i18n="navComputer">Install DUTT<\/span>/);
-  assert.match(html, /navComputer: "Εγκατάσταση DUTT"/);
+  assert.match(html, /<a href="#apps" class="nav-install" data-install-entry>/);
+  assert.match(html, /<span data-i18n="navComputer" data-install-label>Install on PC\/Mac<\/span>/);
+  assert.match(html, /navComputer: "Εγκατάσταση για PC\/Mac"/);
   assert.match(html, /querySelectorAll\("\.nav-links a, \.nav-actions > a, \.nav-right > a"\)/);
   const links = html.split('<div class="nav-links">')[1].split('</div>')[0];
   assert.doesNotMatch(links, /navComputer|nav-install/);
@@ -14,9 +14,9 @@ test('installation is a visible header action outside the collapsed navigation',
 });
 test('the computer installation action is explicit in both website languages', () => {
   assert.match(html, /class="desktop-download" href="customer\/\?install=1"/);
-  assert.match(html, /<span data-i18n="computerOpen">Install DUTT<\/span>/);
+  assert.match(html, /<span data-i18n="computerOpen">Install on PC\/Mac<\/span>/);
   assert.doesNotMatch(html, /computer(?:Title|Open): "[^"\n]*Customer/);
-  for (const key of ['navComputer', 'computerTitle', 'computerOpen', 'computerPlatforms']) {
+  for (const key of ['navComputer', 'navMobile', 'computerTitle', 'computerOpen', 'computerPlatforms']) {
     assert.equal((html.match(new RegExp(key + ':', 'g')) || []).length, 2);
   }
 });
