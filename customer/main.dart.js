@@ -62095,7 +62095,7 @@ var $async$tJ=A.k(function(b4,b5){if(b4===1){o.push(b5)
 s=p}for(;;)switch(s){case 0:a3={}
 a3.a=!1
 a3.b=null
-k=!n.p3&&!a8&&A.bfs(n.k3)
+k=!n.p3&&A.bfs(n.k3)
 j=n.k3
 i=(j==null?null:B.b.q(j).toLowerCase())==="private"
 a3.c=a3.d=!1
