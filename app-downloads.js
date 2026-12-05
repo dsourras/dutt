@@ -9,6 +9,7 @@
 
   function configure(document, device, labels) {
     const mobile = isMobileDevice(device);
+    const windows = !mobile && (device.userAgentData?.platform === 'Windows' || /\bWindows NT\b/i.test(device.userAgent || ''));
     for (const link of document.querySelectorAll('[data-install-entry]')) {
       link.setAttribute('href', mobile ? '#apps' : 'customer/?install=1');
       const label = link.querySelector('[data-install-label]');
@@ -16,6 +17,9 @@
     }
     for (const card of document.querySelectorAll('[data-computer-download]')) {
       card.hidden = mobile;
+    }
+    for (const tip of document.querySelectorAll('[data-windows-install-tip]')) {
+      tip.hidden = !windows;
     }
     return mobile;
   }

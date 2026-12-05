@@ -122,12 +122,19 @@ async function verifyDeviceDownloads(browser, origin, output) {
         await page.goto(origin, { waitUntil: 'networkidle' });
         await page.locator(`.lang-btn[data-lang="${language}"]`).click();
         const label = mobile ? 'Android / iPhone' : language === 'el' ? 'Εγκατάσταση για PC/Mac' : 'Install on PC/Mac';
-        assert.equal(await page.locator('.nav-install').innerText(), label);
+        assert.equal(await page.locator('.nav-install [data-install-label]').innerText(), label);
         assert.equal(await page.locator('.nav-install').getAttribute('href'), mobile ? '#apps' : 'customer/?install=1');
         assert.equal(await page.locator('[data-computer-download]').isVisible(), !mobile);
         const drawer = page.locator('#mobile-navigation [data-install-entry]');
         assert.equal(await drawer.getAttribute('href'), mobile ? '#apps' : 'customer/?install=1');
-        assert.equal((await drawer.innerText()).trim(), label);
+        assert.equal((await drawer.locator('[data-install-label]').innerText()).trim(), label);
+        const windows = !mobile && userAgent.includes('Windows NT');
+        const recommendation = language === 'el' ? 'Windows: προτείνεται το Google Chrome' : 'Windows: Google Chrome recommended';
+        for (const hint of [page.locator('.nav-install [data-windows-install-tip]'), page.locator('#apps [data-windows-install-tip]')]) {
+          assert.equal(await hint.isVisible(), windows);
+          if (windows) assert.equal(await hint.innerText(), recommendation);
+        }
+        assert.equal(await drawer.locator('[data-windows-install-tip]').getAttribute('hidden') === null, windows);
         assert.equal(await page.locator('#availability').getAttribute('placeholder'), language === 'el' ? 'π.χ. απογεύματα ή Σαββατοκύριακα' : 'e.g. evenings or weekends');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
         await page.screenshot({ path: path.join(output, `device-${device}-${language}.png`) });
@@ -224,7 +231,11 @@ async function main() {
             const install = page.locator('.nav-install');
             assert.equal(await install.isVisible(), true);
             assert.equal(await install.getAttribute('href'), 'customer/?install=1');
-            assert.equal(await install.innerText(), language === 'el' ? 'Εγκατάσταση για PC/Mac' : 'Install on PC/Mac');
+            assert.equal(await install.locator('[data-install-label]').innerText(), language === 'el' ? 'Εγκατάσταση για PC/Mac' : 'Install on PC/Mac');
+            const tip = install.locator('[data-windows-install-tip]');
+            const windows = await page.evaluate(() => /\bWindows NT\b/i.test(navigator.userAgent));
+            assert.equal(await tip.isVisible(), windows);
+            assert.equal(await install.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
             assert.equal(await install.locator('img').evaluate(image => image.complete && image.naturalWidth > 0), true);
             assert.equal(await page.locator('.nav-actions').evaluate(group => {
               const [install, business] = [...group.children].map(element => element.getBoundingClientRect());

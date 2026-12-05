@@ -23,7 +23,7 @@ for (const [device, mobile] of [
 test('header and cloned menu use the same device destination and translated text', () => {
   const links = Array.from({ length: 2 }, () => ({ href: '', label: { textContent: '' }, setAttribute(key, value) { this[key] = value; }, querySelector() { return this.label; } }));
   const card = { hidden: true };
-  const document = { querySelectorAll: selector => selector === '[data-install-entry]' ? links : [card] };
+  const document = { querySelectorAll: selector => ({ '[data-install-entry]': links, '[data-computer-download]': [card] })[selector] || [] };
   for (const device of [{ userAgent: 'Android' }, { userAgent: 'Windows Firefox/161' }]) {
     for (const labels of [{ desktop: 'Εγκατάσταση για PC/Mac', mobile: 'Android / iPhone' }, { desktop: 'Install on PC/Mac', mobile: 'Android / iPhone' }]) {
       const mobile = configure(document, device, labels);
@@ -34,6 +34,30 @@ test('header and cloned menu use the same device destination and translated text
       }
     }
   }
+});
+
+test('Windows shows the Chrome recommendation without requiring Chrome', () => {
+  const tips = [{ hidden: true }, { hidden: true }, { hidden: true }];
+  const links = [{ href: '#apps', setAttribute(key, value) { this[key] = value; }, querySelector() { return null; } }];
+  const elements = { '[data-install-entry]': links, '[data-windows-install-tip]': tips };
+  const document = { querySelectorAll: selector => elements[selector] || [] };
+  for (const [device, visible] of [
+    [{ userAgent: 'Windows NT 10.0 Chrome/145' }, true],
+    [{ userAgent: 'Windows NT 10.0 Firefox/161' }, true],
+    [{ userAgent: 'Windows NT 10.0 Chrome/145 Edg/145' }, true],
+    [{ userAgentData: { platform: 'Windows' } }, true],
+    [{ userAgent: 'Macintosh Safari/605.1' }, false],
+    [{ userAgent: 'Linux Firefox/161' }, false],
+    [{ userAgent: 'Android Chrome/145', userAgentData: { platform: 'Windows', mobile: true } }, false],
+    [{ userAgent: 'iPhone Safari/605.1' }, false],
+  ]) {
+    const mobile = configure(document, device, {});
+    assert.ok(tips.every(tip => tip.hidden === !visible));
+    assert.equal(links[0].href, mobile ? '#apps' : 'customer/?install=1');
+  }
+  assert.equal((html.match(/data-i18n="windowsInstallTip" data-windows-install-tip hidden/g) || []).length, 2);
+  assert.match(html, /windowsInstallTip: "Windows: Google Chrome recommended"/);
+  assert.match(html, /windowsInstallTip: "Windows: προτείνεται το Google Chrome"/);
 });
 
 test('download routing is local and does not change application identity or contact forms', () => {
