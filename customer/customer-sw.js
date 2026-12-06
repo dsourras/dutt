@@ -1,5 +1,5 @@
 /* This cache contains public application assets only, never orders or tokens. */
-const RELEASE = 'customer-pwa-24a1c365b3ef2fcc';
+const RELEASE = 'customer-pwa-77b16804ef5e61bd';
 const CACHE = `dutt-customer-${RELEASE}`;
 const ROOT = new URL('./', self.location).pathname;
 const core = ['./', 'index.html', 'customer-shell.css', 'customer-runtime.js', 'customer-install.js', 'customer-config.js', 'flutter_bootstrap.js', 'flutter.js', 'main.dart.js', 'manifest.json', 'favicon.png', 'icons/Icon-192.png', 'icons/Icon-512.png'];
