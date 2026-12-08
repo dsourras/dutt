@@ -910,6 +910,18 @@
       margin-top: 18px;
     }
 
+    .driver-form[hidden], .driver-feedback:empty { display: none; }
+    .driver-form .field, .driver-form input, .driver-form select, .driver-form textarea { min-width: 0; }
+    .driver-form button:disabled { opacity: .65; cursor: wait; }
+    .driver-feedback { margin: 16px 0; line-height: 1.55; color: #ffd393; overflow-wrap: anywhere; }
+    .driver-feedback[data-state="success"] { color: #88edbf; }
+    .driver-feedback strong { display: block; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .driver-feedback[data-state="sending"] { color: var(--text); }
+    .rider-access { border-top: 1px solid rgba(255,255,255,.14); margin-top: 22px; padding-top: 20px; }
+    .rider-access a, .driver-form .privacy-link { text-decoration: underline; text-underline-offset: 3px; }
+    .rider-access nav { display:flex; flex-wrap:wrap; gap: 8px 22px; margin: 8px 0; }
+    .rider-access nav a { padding-block: 8px; font-weight: 700; }
+
     .row {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2314,70 +2326,79 @@
         </div>
       </div>
 
+    </section>
+
       <section class="section reveal" id="drivers">
         <h2 class="section-title" data-i18n="joinTitle">Join as a driver.</h2>
-        <p class="section-text" data-i18n="joinText">Interested drivers can submit an application and your team can contact them directly.</p>
+        <p class="section-text" data-i18n="joinText">Tell us where you want to deliver and how we can reach you.</p>
 
         <div class="form-wrap">
           <div class="form-card glass-card">
             <h3 data-i18n="formTitle">Driver application form</h3>
             <p data-i18n="formIntro">Fill out the form below and send your application directly to the dutt team.</p>
 
-            <form class="driver-form" action="https://formsubmit.co/info@dutt.gr" method="POST">
-              <input type="hidden" name="_subject" value="New driver application - dutt" />
-              <input type="hidden" name="_template" value="table" />
-              <input type="hidden" name="_next" value="https://dutt.gr/thanks.html" />
-              <input type="hidden" name="_captcha" value="true" />
-              <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+            <form class="driver-form" method="post" action="https://us-central1-sendygo-cd034.cloudfunctions.net/submitDriverWebApplication" hidden>
+              <input type="text" name="website" hidden tabindex="-1" autocomplete="off" />
 
               <div class="row">
                 <div class="field">
                   <label for="fullName" data-i18n="labelName">Full name</label>
-                  <input type="text" id="fullName" name="Full Name" required autocomplete="name" />
+                  <input type="text" id="fullName" name="fullName" required minlength="2" maxlength="100" autocomplete="name" />
                 </div>
                 <div class="field">
                   <label for="phone" data-i18n="labelPhone">Phone</label>
-                  <input type="tel" id="phone" name="Phone" required autocomplete="tel" />
+                  <input type="tel" id="phone" name="phone" required maxlength="30" autocomplete="tel" />
                 </div>
               </div>
 
               <div class="row">
                 <div class="field">
                   <label for="email" data-i18n="labelEmail">Email</label>
-                  <input type="email" id="email" name="Email" required autocomplete="email" />
+                  <input type="email" id="email" name="email" required maxlength="254" autocomplete="email" />
                 </div>
                 <div class="field">
                   <label for="city" data-i18n="labelCity">City</label>
-                  <input type="text" id="city" name="City" required autocomplete="address-level2" />
+                  <input type="text" id="city" name="city" required minlength="2" maxlength="80" autocomplete="address-level2" />
                 </div>
               </div>
 
               <div class="row">
                 <div class="field">
                   <label for="vehicle" data-i18n="labelVehicle">Vehicle type</label>
-                  <select id="vehicle" name="Vehicle Type" required>
+                  <select id="vehicle" name="vehicle" required>
                     <option value="" data-i18n="vehiclePlaceholder">Select one</option>
-                    <option data-i18n="vehicle1">Motorbike</option>
-                    <option data-i18n="vehicle2">Car</option>
-                    <option data-i18n="vehicle3">Van</option>
-                    <option data-i18n="vehicle4">Bicycle</option>
-                    <option data-i18n="vehicle5">Other</option>
+                    <option value="motorbike" data-i18n="vehicle1">Motorbike</option>
+                    <option value="car" data-i18n="vehicle2">Car</option>
+                    <option value="van" data-i18n="vehicle3">Van</option>
+                    <option value="bicycle" data-i18n="vehicle4">Bicycle</option>
+                    <option value="other" data-i18n="vehicle5">Other</option>
                   </select>
                 </div>
                 <div class="field">
                   <label for="availability" data-i18n="labelAvailability">Availability</label>
-                  <input type="text" id="availability" name="Availability" placeholder="e.g. evenings or weekends" data-i18n-placeholder="availabilityPlaceholder" />
+                  <input type="text" id="availability" name="availability" maxlength="150" placeholder="e.g. evenings or weekends" data-i18n-placeholder="availabilityPlaceholder" />
                 </div>
               </div>
 
               <div class="field">
                 <label for="experience" data-i18n="labelMessage">Experience / short message</label>
-                <textarea id="experience" name="Message" placeholder="Tell us a few things about your availability, delivery experience, and area." data-i18n-placeholder="messagePlaceholder"></textarea>
+                <textarea id="experience" name="message" maxlength="1000" placeholder="Tell us a few things about your availability, delivery experience, and area." data-i18n-placeholder="messagePlaceholder"></textarea>
               </div>
 
+              <small><a class="privacy-link" href="privacy.html" target="_blank" rel="noopener" data-i18n="riderPrivacy">Privacy policy</a></small>
               <button type="submit" class="btn btn-primary btn-block" data-i18n="sendBtn">Send application</button>
 
             </form>
+            <div class="driver-feedback" role="status" aria-live="polite" tabindex="-1"></div>
+            <div class="rider-access">
+              <strong>DUTT Rider</strong>
+              <p data-i18n="riderRegister">To register, open DUTT Rider and select “Register”.</p>
+              <nav aria-label="DUTT Rider">
+                <a href="https://play.google.com/store/apps/details?id=gr.dutt.driver" target="_blank" rel="noopener noreferrer">Google Play</a>
+                <a href="https://apps.apple.com/gr/app/dutt-rider/id6762471943" target="_blank" rel="noopener noreferrer">App Store</a>
+              </nav>
+              <a href="mailto:info@dutt.gr?subject=DUTT%20Rider">info@dutt.gr</a>
+            </div>
           </div>
 
           <div class="form-side glass-card">
@@ -2456,7 +2477,6 @@
 
         </div>
       </section>
-    </section>
 
     <section class="section reveal">
       <div class="final-cta glass-card">
@@ -2524,6 +2544,7 @@
     </footer>
   </main>
 
+  <script src="driver-application.js?rev=20261208" defer></script>
   <script src="app-downloads.js?rev=20261205-chrome-tip"></script>
   <script>
     const observer = new IntersectionObserver(
@@ -2708,7 +2729,9 @@
         iosText: "Give iOS users a premium direct path to the App Store version of dutt.",
         iosBtn: "Download on the App Store",
         joinTitle: "Join as a driver.",
-        joinText: "Interested drivers can submit an application and your team can contact them directly.",
+        joinText: "Tell us where you want to deliver and how we can reach you.",
+        riderPrivacy: "Privacy policy",
+        riderRegister: "To register, open DUTT Rider and select “Register”.",
         formTitle: "Driver application form",
         formIntro: "Fill out the form below and send your application directly to the dutt team.",
         labelName: "Full name",
@@ -2894,7 +2917,9 @@
         iosText: "Δώσε στους χρήστες iOS έναν premium άμεσο δρόμο προς την App Store έκδοση του dutt.",
         iosBtn: "Λήψη από App Store",
         joinTitle: "Γίνε διανομέας.",
-        joinText: "Οι ενδιαφερόμενοι διανομείς μπορούν να στείλουν αίτηση και η ομάδα σας να επικοινωνήσει απευθείας μαζί τους.",
+        joinText: "Πες μας σε ποια πόλη θέλεις να κάνεις διανομές και πώς να επικοινωνήσουμε μαζί σου.",
+        riderPrivacy: "Πολιτική απορρήτου",
+        riderRegister: "Για εγγραφή, άνοιξε το DUTT Rider και επίλεξε «Εγγραφή».",
         formTitle: "Φόρμα αίτησης διανομέα",
         formIntro: "Συμπλήρωσε την παρακάτω φόρμα και στείλε την αίτησή σου απευθείας στην ομάδα του dutt.",
         labelName: "Ονοματεπώνυμο",
