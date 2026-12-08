@@ -167,12 +167,34 @@
       throw error;
     }
   }
+  function googlePayEnabled() {
+    return root.isSecureContext === true && root.location?.origin === 'https://dutt.gr' &&
+      config.googlePayApprovedOrigin === root.location.origin && config.vivaGooglePayWebVerified === true;
+  }
   async function authorizeGooglePay(raw) {
     const request = JSON.parse(raw);
-    const data = request.config;
-    const cents = Math.round(request.amount * 100);
-    if (!data || !['TEST', 'PRODUCTION'].includes(data.environment) || !Number.isFinite(request.amount) || !Number.isSafeInteger(cents) || cents <= 0) throw new Error('invalid_google_pay_request');
-    if (data.environment === 'PRODUCTION' && config.googlePayWebApproved !== true) throw new Error('google_pay_web_approval_required');
+    const data = request?.config;
+    if (!data || !Number.isFinite(request.amount) || request.amount <= 0 ||
+        !Number.isSafeInteger(Math.round(request.amount * 100)) ||
+        Number(request.amount.toFixed(2)) !== request.amount) throw new Error('invalid_google_pay_request');
+    const production = data.environment === 'PRODUCTION';
+    if (production && !googlePayEnabled()) throw new Error('google_pay_web_approval_required');
+    const card = data.allowedPaymentMethods?.[0];
+    const gateway = card?.tokenizationSpecification;
+    const matches = (actual, expected) => Array.isArray(actual) &&
+      actual.length === expected.length && expected.every(value => actual.includes(value));
+    if ((!production && (data.environment !== 'TEST' || ['dutt.gr', 'www.dutt.gr'].includes(root.location?.hostname))) ||
+        data.apiVersion !== 2 || data.apiVersionMinor !== 0 ||
+        data.transactionInfo?.currencyCode !== 'EUR' || data.transactionInfo?.countryCode !== 'GR' ||
+        (production && data.merchantInfo?.merchantId !== 'BCR2DN6DTK4PVODO') ||
+        !Array.isArray(data.allowedPaymentMethods) || data.allowedPaymentMethods.length !== 1 ||
+        card?.type !== 'CARD' || gateway?.type !== 'PAYMENT_GATEWAY' ||
+        !matches(card.parameters?.allowedAuthMethods, ['PAN_ONLY', 'CRYPTOGRAM_3DS']) ||
+        !matches(card.parameters?.allowedCardNetworks, ['MASTERCARD', 'VISA']) ||
+        gateway.parameters?.gateway !== 'vivawallet' ||
+        gateway.parameters.gatewayMerchantId !== 'aca12cfc-c21b-4255-ac71-e0aedbbfc941') {
+      throw new Error('invalid_google_pay_configuration');
+    }
     if (googlePayActive) throw new Error('google_pay_in_progress');
     googlePayActive = true;
     try {
@@ -232,7 +254,7 @@
     } finally { googlePayActive = false; }
   }
   const api = { loadMaps, geocode, install, prepareOfflineAssets, reserveCheckout, openCheckout, closeCheckout, closeUnusedCheckout, showNotification, watchNotificationClicks, setPushSession, authorizeGooglePay,
-    googlePayEnabled: () => config.googlePayWebApproved === true,
+    googlePayEnabled,
     notificationPermission: () => 'Notification' in root ? Notification.permission : 'unsupported',
     vapidKey: () => config.vapidKey || '', serviceWorkerPath: () => new URL('customer-sw.js', base()).pathname,
     _test: { cache, pending, place, remember, cached } };
