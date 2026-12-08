@@ -44,6 +44,8 @@
 
     .card {
       width: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
       max-width: var(--container);
       padding: 32px;
       border-radius: var(--radius);
@@ -56,7 +58,7 @@
     h1 {
       margin: 0 0 10px;
       font-size: 2rem;
-      letter-spacing: -0.02em;
+      line-height: 1.15;
     }
 
     p {
@@ -111,8 +113,8 @@
     }
 
     .btn-delete {
-      background: linear-gradient(180deg, #ff5c6c, #ff2e46);
-      color: white;
+      background: #ffda00;
+      color: #141414;
       margin-top: 10px;
     }
 
@@ -138,60 +140,85 @@
       color: white;
       text-decoration: none;
     }
+    [hidden] { display: none !important; }
+    header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-bottom: 20px; }
+    header img { display: block; width: 96px; height: auto; }
+    .languages { display: flex; gap: 4px; background: #080b11; border-radius: 22px; padding: 4px; }
+    .languages button { color: #c4cbd7; background: none; padding: 9px 12px; border: 0; border-radius: 18px; cursor: pointer; }
+    .languages [aria-pressed="true"] { color: #fff; background: #343943; }
+    .warning { line-height: 1.5; }
+    input, textarea, button { font: inherit; }
+    input, textarea { min-width: 0; }
+    textarea { min-height: 84px; }
+    .btn:disabled { cursor: wait; opacity: .7; }
+    .footer a, .note a { text-decoration: underline; text-underline-offset: 3px; }
+    .footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; }
+    #result { margin-top: 16px; line-height: 1.55; color: #ffceac; overflow-wrap: anywhere; }
+    #result:empty { margin: 0; }
+    #result[data-state="received"] { color: #a1f2c9; }
+    #result[data-state="sending"] { color: var(--text); }
+    #result strong { display: block; margin-top: 8px; font-size: .92rem; }
+    @media (max-width: 520px) {
+      body { padding: 12px; }
+      .card { padding: 18px; }
+      h1 { font-size: 1.5rem; }
+      #result strong { font-size: .8rem; }
+    }
 
   </style>
 </head>
 
 <body>
 
-  <div class="card">
-    <h1>Delete your account</h1>
+  <main class="card">
+    <header>
+      <a href="/"><img src="/logo_white1.png" alt="DUTT" /></a>
+      <div class="languages" hidden>
+        <button type="button" lang="el" data-lang="el" aria-pressed="false" aria-label="Ελληνικά">EL</button>
+        <button type="button" lang="en" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
+      </div>
+    </header>
+    <h1 data-el="Αίτημα διαγραφής λογαριασμού">Account deletion request</h1>
 
-    <p>
-      You can request permanent deletion of your dutt account and associated personal data using the form below.
-    </p>
+    <p data-el="Ζήτησε τη διαγραφή του λογαριασμού σου στη DUTT και των συνδεδεμένων προσωπικών δεδομένων.">Request deletion of your DUTT account and associated personal data.</p>
 
-    <div class="warning">
-      ⚠️ This action is <strong>permanent</strong>. Once your account is deleted, it cannot be restored.
-    </div>
+    <div class="warning" data-el="Η υποβολή δεν διαγράφει τον λογαριασμό σου. Πρώτα θα επαληθεύσουμε την ταυτότητά σου. Η διαγραφή, όταν ολοκληρωθεί, είναι οριστική.">Submitting this request does not delete your account. We will verify your identity first. Once completed, deletion is permanent.</div>
 
-    <form action="https://formsubmit.co/info@dutt.gr" method="POST">
-      <input type="hidden" name="_subject" value="Account deletion request - dutt" />
-      <input type="hidden" name="_template" value="table" />
-      <input type="hidden" name="_captcha" value="true" />
-      <input type="text" name="_honey" style="display:none">
+    <form action="https://us-central1-sendygo-cd034.cloudfunctions.net/submitWebDeletionRequest" method="post" hidden>
+      <input type="text" name="website" hidden autocomplete="off" tabindex="-1" />
 
       <div class="field">
-        <label>Email linked to your account</label>
-        <input type="email" name="Email" required />
+        <label for="email" data-el="Email λογαριασμού">Email linked to your account</label>
+        <input type="email" id="email" name="email" autocomplete="email" maxlength="254" required />
       </div>
 
       <div class="field">
-        <label>Full name (optional)</label>
-        <input type="text" name="Name" />
+        <label for="name" data-el="Ονοματεπώνυμο (προαιρετικό)">Full name (optional)</label>
+        <input type="text" id="name" name="name" maxlength="100" autocomplete="name" />
       </div>
 
       <div class="field">
-        <label>Reason (optional)</label>
-        <textarea name="Reason"></textarea>
+        <label for="reason" data-el="Λόγος διαγραφής (προαιρετικό)">Reason (optional)</label>
+        <textarea id="reason" name="reason" maxlength="1000" autocomplete="off" aria-describedby="hint"></textarea>
+        <small id="hint" data-el="Μην γράψεις κωδικούς, αριθμούς καρτών ή στοιχεία ταυτότητας.">Do not include passwords, card numbers or identity documents.</small>
       </div>
 
-      <button type="submit" class="btn btn-delete">
-        Request account deletion
-      </button>
+      <button type="submit" class="btn btn-delete" data-el="Υποβολή αιτήματος διαγραφής">Request account deletion</button>
     </form>
 
+    <div id="result" role="status" aria-live="polite" tabindex="-1"></div>
+    <div id="fallback" class="note" data-el="Αν η φόρμα δεν είναι διαθέσιμη, στείλε το αίτημά σου στο info@dutt.gr.">If the form is unavailable, send your request to info@dutt.gr.</div>
     <div class="note">
-      • Your request will be processed within a reasonable timeframe.<br />
-      • Some data may be retained if required for legal, tax, or security purposes.<br />
-      • If you have active orders, please complete them before requesting deletion.
+      <span data-el="Θα εξετάσουμε το αίτημά σου σε εύλογο χρόνο. Ορισμένα στοιχεία ενδέχεται να διατηρηθούν για νομικούς ή φορολογικούς λόγους ή για λόγους ασφαλείας.">We will review your request within a reasonable timeframe. Some data may be retained for legal, tax or security purposes.</span>
+      <span data-el="Αν έχεις ενεργές παραγγελίες, ολοκλήρωσέ τες πριν ζητήσεις διαγραφή.">Please complete active orders before requesting deletion.</span>
     </div>
 
     <div class="footer">
-      dutt · Same-hour delivery platform<br />
+      <a href="/privacy.html" data-el="Πολιτική απορρήτου">Privacy policy</a>
       <a href="mailto:info@dutt.gr">info@dutt.gr</a>
     </div>
-  </div>
+  </main>
+  <script src="/account-deletion.js?rev=20261208" defer></script>
 
 </body>
 </html>
