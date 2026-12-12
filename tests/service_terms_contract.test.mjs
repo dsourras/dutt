@@ -78,7 +78,9 @@ test('agreement contains every minimum EETT contract topic in both languages', (
 test('identity, item limits and current fiscal price metadata are explicit', () => {
   assert.match(agreement, /ΣΟΥΡΡΑΣ ΔΗΜΗΤΡΙΟΣ/);
   assert.match(agreement, /103922076/);
-  assert.match(agreement, /ΚΟΥΤΛΙΜΠΑΝΑ 5, ΛΑΡΙΣΑ, ΤΚ 41222/);
+  assert.match(agreement, /ΜΑΝΔΗΛΑΡΑ 1, ΛΑΡΙΣΑ/);
+  assert.match(agreement, /MANDILARA 1, LARISSA, GREECE/);
+  assert.doesNotMatch(agreement, /ΚΟΥΤΛΙΜΠΑΝΑ 5|KOUTLIMPANA 5/i);
   assert.match(agreement, /Α\.Μ\. ΕΕΤΤ/);
   assert.match(agreement, /26-109/);
   assert.match(agreement, /Γενική Άδεια παροχής ταχυδρομικών υπηρεσιών/);
@@ -177,3 +179,4 @@ test('public legal copy uses the DUTT app name instead of an internal product la
     assert.match(document, /DUTT app/);
   }
 });
+

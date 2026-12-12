@@ -68,15 +68,15 @@ test('charter contains every minimum EETT topic in Greek and English', () => {
 test('charter publishes the exact licensed postal-provider identity', () => {
   for (const marker of [
     'ΣΟΥΡΡΑΣ ΔΗΜΗΤΡΙΟΣ',
-    'ΚΟΥΤΛΙΜΠΑΝΑ 5, ΛΑΡΙΣΑ, ΤΚ 41222',
+    'ΜΑΝΔΗΛΑΡΑ 1, ΛΑΡΙΣΑ',
     'Α.Μ. ΕΕΤΤ',
     '26-109',
     'Γενική Άδεια παροχής ταχυδρομικών υπηρεσιών',
     'SOURRAS DIMITRIOS',
-    'KOUTLIMPANA 5, LARISSA 41222, GREECE',
+    'MANDILARA 1, LARISSA, GREECE',
     'General Authorisation for postal services',
   ]) assert.ok(charter.includes(marker), `missing licensed-provider marker: ${marker}`);
-  assert.doesNotMatch(charter, /ΣΟΥΡΡΑΣ ΔΗΜΗΤΡΙΟΣ ΕΥΑΓΓΕΛΟΣ|SOURRAS DIMITRIOS EVANGELOS|Κουτλιμπάνα 5-7|Koutlimpana 5-7/);
+  assert.doesNotMatch(charter, /ΣΟΥΡΡΑΣ ΔΗΜΗΤΡΙΟΣ ΕΥΑΓΓΕΛΟΣ|SOURRAS DIMITRIOS EVANGELOS|ΚΟΥΤΛΙΜΠΑΝΑ 5|KOUTLIMPANA 5|Κουτλιμπάνα 5-7|Koutlimpana 5-7/);
 });
 
 test('complaint process carries the mandatory operational safeguards', () => {
@@ -128,15 +128,16 @@ test('delivery-under-reservation copy is linked to one shipment and one working 
 test('individual agreement publishes the exact licensed postal-provider identity', () => {
   for (const marker of [
     'ΣΟΥΡΡΑΣ ΔΗΜΗΤΡΙΟΣ',
-    'ΚΟΥΤΛΙΜΠΑΝΑ 5, ΛΑΡΙΣΑ, ΤΚ 41222',
+    'ΜΑΝΔΗΛΑΡΑ 1, ΛΑΡΙΣΑ',
     'Α.Μ. ΕΕΤΤ',
     '26-109',
     'Γενική Άδεια παροχής ταχυδρομικών υπηρεσιών',
     'SOURRAS DIMITRIOS',
-    'KOUTLIMPANA 5, LARISSA 41222, GREECE',
+    'MANDILARA 1, LARISSA, GREECE',
   ]) {
     assert.ok(agreement.includes(marker), `agreement missing licensed identity marker: ${marker}`);
   }
+  assert.doesNotMatch(agreement, /ΚΟΥΤΛΙΜΠΑΝΑ 5|KOUTLIMPANA 5/i);
   assert.match(agreement, /<span class="status-label">Έκδοση<\/span><span class="status-value">1\.5<\/span>/);
   assert.match(agreement, /<span class="status-label">Έναρξη ισχύος<\/span><span class="status-value">18 \/ 10 \/ 2026<\/span>/);
 });
@@ -190,3 +191,4 @@ test('charter uses the public DUTT app name', () => {
   assert.match(charter, /εφαρμογ(?:ή|ής) DUTT/);
   assert.match(charter, /DUTT app/);
 });
+

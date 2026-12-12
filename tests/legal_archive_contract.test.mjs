@@ -93,7 +93,9 @@ test('privacy policy covers the real ecosystem and data-subject safeguards', () 
     'Hellenic Data Protection Authority',
     'legal hold',
   ]) assert.ok(privacy.includes(marker), `missing privacy marker: ${marker}`);
-  assert.match(privacy, /ΚΟΥΤΛΙΜΠΑΝΑ 5, ΛΑΡΙΣΑ, ΤΚ 41222/);
+  assert.match(privacy, /ΜΑΝΔΗΛΑΡΑ 1, ΛΑΡΙΣΑ/);
+  assert.match(privacy, /MANDILARA 1, LARISSA, GREECE/);
+  assert.doesNotMatch(privacy, /ΚΟΥΤΛΙΜΠΑΝΑ 5|KOUTLIMPANA 5/i);
   assert.doesNotMatch(privacy, /Κουτλιμπάνα 5-7|Koutlimpana 5-7|ΣΟΥΡΡΑΣ ΔΗΜΗΤΡΙΟΣ ΕΥΑΓΓΕΛΟΣ/);
   assert.doesNotMatch(privacy, /for as long as reasonably necessary|για όσο χρονικό διάστημα είναι εύλογα απαραίτητο/i);
 });
@@ -104,3 +106,4 @@ test('current documents contain no unresolved launch or drafting markers', () =>
     assert.doesNotMatch(document, unresolved, `${name} contains an unresolved marker`);
   }
 });
+
