@@ -6,5 +6,6 @@ globalThis.DUTT_CUSTOMER_CONFIG = Object.freeze({
   googlePayWebApproved: false,
   googlePayApprovedOrigin: 'https://dutt.gr',
   vivaGooglePayWebVerified: false,
-  release: 'customer-pwa-f6eed3827faabfcc'
+  hostedGooglePayEnabled: true,
+  release: 'customer-pwa-63a62d91bb08b3d3'
 });
