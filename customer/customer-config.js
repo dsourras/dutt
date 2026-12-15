@@ -8,5 +8,5 @@ globalThis.DUTT_CUSTOMER_CONFIG = Object.freeze({
   vivaGooglePayWebVerified: false,
   hostedGooglePayEnabled: true,
   hostedMacApplePayEnabled: true,
-  release: 'customer-pwa-5ef2897c9149570f'
+  release: 'customer-pwa-f566d713f26da750'
 });
