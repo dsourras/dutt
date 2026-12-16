@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script src="/city-tariff-cutover.js?rev=20261204" defer></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
@@ -30,7 +31,7 @@
       --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.28);
       --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.22);
       --container: 1180px;
-      --nav-height: 80px;
+      --nav-height: 128px;
     }
 
     * {
@@ -143,11 +144,13 @@
     }
 
     .nav-inner {
-      min-height: var(--nav-height);
-      display: flex;
+      width: min(1440px, calc(100% - 32px));
+      min-height: 0;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+      padding: 10px 0;
+      gap: 8px 16px;
     }
 
     .brand {
@@ -163,7 +166,10 @@
     }
 
     .nav-links {
+      grid-column: 1 / -1;
+      grid-row: 2;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: center;
       gap: 8px;
@@ -184,11 +190,179 @@
       background: rgba(255,255,255,0.06);
     }
 
+    .nav-actions {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .nav-business-signup,
+    .nav-install {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 16px;
+      border: 1px solid #ffd400;
+      border-radius: 8px;
+      background: #ffd400;
+      color: #111;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      letter-spacing: 0;
+    }
+
+    .nav-install {
+      gap: 8px;
+      background: #fff;
+      border-color: #fff;
+      color: #111;
+    }
+
+    .nav-install img { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 4px; }
+    .nav-install-copy { min-width: 0; }
+    .nav-install-copy small:not([hidden]) {
+      display: block;
+      margin-top: 2px;
+      color: #414141;
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .mobile-menu-links .nav-install-copy small { color: var(--muted-2); }
+    .nav-install:hover { background: #f0f0f0; }
+
+    .nav-business-signup:hover {
+      background: #ffe45c;
+    }
+
+    .nav-business-signup:focus-visible,
+    .nav-install:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
     .nav-right {
+      grid-column: 3;
+      grid-row: 1;
       display: flex;
       align-items: center;
       gap: 10px;
       flex: 0 0 auto;
+    }
+
+    .nav-menu-toggle {
+      display: none;
+    }
+
+    .nav-menu-toggle,
+    .mobile-menu-close {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .nav-menu-toggle:focus-visible,
+    .mobile-menu-close:focus-visible,
+    .mobile-menu-links a:focus-visible {
+      outline: 2px solid #ffd400;
+      outline-offset: 3px;
+    }
+
+    .mobile-menu {
+      position: fixed;
+      inset: 0 0 0 auto;
+      margin: 0;
+      padding: 0;
+      width: min(360px, calc(100% - 32px));
+      max-width: none;
+      height: 100vh;
+      height: 100dvh;
+      max-height: none;
+      border: 0;
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+      background: #101112;
+      color: var(--text);
+      overflow: auto;
+      overscroll-behavior: contain;
+      letter-spacing: 0;
+    }
+
+    .mobile-menu[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mobile-menu::backdrop {
+      background: rgba(0, 0, 0, 0.65);
+    }
+
+    .mobile-menu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: max(16px, env(safe-area-inset-top)) 20px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mobile-menu-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
+    .mobile-menu-close {
+      display: inline-flex;
+    }
+
+    .mobile-menu-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 16px max(24px, env(safe-area-inset-bottom));
+    }
+
+    .mobile-menu-links a {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      padding: 12px;
+      border-radius: 6px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .mobile-menu-links a:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mobile-menu-links [data-i18n="businessSignup"] {
+      margin-top: 12px;
+      background: #ffd400;
+      color: #111;
+      font-weight: 700;
+    }
+
+    html.mobile-menu-open,
+    html.mobile-menu-open body {
+      overflow: hidden;
     }
 
     .lang-switcher {
@@ -607,6 +781,33 @@
       grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
     }
 
+    #apps > .apps-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #apps .app-card { display: flex; flex-direction: column; align-items: flex-start; }
+    #apps .app-card h3 { letter-spacing: 0; line-height: 1.4; }
+    #apps .app-card .download-buttons { margin-top: auto; padding-top: 26px; max-width: 100%; }
+    #apps .desktop-install-tip {
+      margin-top: 12px;
+      padding-inline-start: 10px;
+      border-inline-start: 2px solid #ffd400;
+      color: var(--text);
+      font-weight: 650;
+    }
+    #apps [data-computer-download][hidden] { display: none; }
+    @media (min-width: 1101px) {
+      #apps > .apps-grid:has([data-computer-download][hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .desktop-download {
+      display: inline-flex; align-items: center; gap: 12px; max-width: 100%;
+      min-height: 60px; padding: 8px 14px; border: 1px solid #ffd400;
+      border-radius: 8px; background: #ffd400; color: #141414;
+      font-weight: 750; line-height: 1.35; letter-spacing: 0;
+    }
+    .desktop-download img { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 4px; }
+    .desktop-download span { min-width: 0; overflow-wrap: anywhere; }
+    .desktop-download:hover { background: #ffe15e; border-color: #ffe15e; }
+    .desktop-download:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+    @media (max-width: 1100px) { #apps > .apps-grid { grid-template-columns: 1fr; } }
+
     .feature-card,
     .info-card,
     .app-card,
@@ -708,6 +909,18 @@
       gap: 14px;
       margin-top: 18px;
     }
+
+    .driver-form[hidden], .driver-feedback:empty { display: none; }
+    .driver-form .field, .driver-form input, .driver-form select, .driver-form textarea { min-width: 0; }
+    .driver-form button:disabled { opacity: .65; cursor: wait; }
+    .driver-feedback { margin: 16px 0; line-height: 1.55; color: #ffd393; overflow-wrap: anywhere; }
+    .driver-feedback[data-state="success"] { color: #88edbf; }
+    .driver-feedback strong { display: block; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .driver-feedback[data-state="sending"] { color: var(--text); }
+    .rider-access { border-top: 1px solid rgba(255,255,255,.14); margin-top: 22px; padding-top: 20px; }
+    .rider-access a, .driver-form .privacy-link { text-decoration: underline; text-underline-offset: 3px; }
+    .rider-access nav { display:flex; flex-wrap:wrap; gap: 8px 22px; margin: 8px 0; }
+    .rider-access nav a { padding-block: 8px; font-weight: 700; }
 
     .row {
       display: grid;
@@ -1426,8 +1639,33 @@
     }
 
     @media (max-width: 900px) {
+      .nav-inner {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+      }
+
       .nav-links {
         display: none;
+      }
+
+      .nav-actions {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: stretch;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .nav-actions > a { padding-inline: 10px; }
+
+      .nav-right {
+        grid-column: 2;
+        justify-self: end;
+      }
+
+      .nav-menu-toggle {
+        display: inline-flex;
+        grid-column: 3;
+        grid-row: 1;
       }
 
       .brand img {
@@ -1754,6 +1992,17 @@
         <a href="#contact" data-i18n="navContact">Contact</a>
       </div>
 
+      <div class="nav-actions">
+        <a href="#apps" class="nav-install" data-install-entry>
+          <img src="customer/icons/Icon-192.png" width="24" height="24" alt="" />
+          <span class="nav-install-copy">
+            <span data-i18n="navComputer" data-install-label>Install on PC/Mac</span>
+            <small data-i18n="windowsInstallTip" data-windows-install-tip hidden>Windows: Google Chrome recommended</small>
+          </span>
+        </a>
+        <a href="business/" class="nav-business-signup" data-i18n="businessSignup">Business registration</a>
+      </div>
+
       <div class="nav-right">
         <div class="lang-switcher" aria-label="Language switcher">
           <button class="lang-btn active" type="button" data-lang="en">EN</button>
@@ -1761,8 +2010,23 @@
         </div>
         <a href="#drivers" class="btn btn-secondary" data-i18n="navSignup">Driver signup</a>
       </div>
+      <button class="nav-menu-toggle" type="button" aria-label="Open menu" data-i18n-aria-label="navOpenMenu" aria-controls="mobile-navigation" aria-expanded="false" title="Open menu">
+        <!-- Lucide menu icon; license: licenses/lucide.txt -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>
+      </button>
     </div>
   </nav>
+
+  <dialog class="mobile-menu" id="mobile-navigation" aria-labelledby="mobile-menu-title">
+    <div class="mobile-menu-header">
+      <h2 id="mobile-menu-title" data-i18n="navMenu">Menu</h2>
+      <button class="mobile-menu-close" type="button" aria-label="Close menu" data-i18n-aria-label="navCloseMenu" title="Close menu" autofocus>
+        <!-- Lucide x icon; license: licenses/lucide.txt -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <nav class="mobile-menu-links" aria-labelledby="mobile-menu-title"></nav>
+  </dialog>
 
   <main class="wrap">
     <section class="hero">
@@ -1903,6 +2167,7 @@
             <p data-i18n="eshopIntro">Give local customers the option to receive eligible products immediately. Dutt connects your online store with our delivery network, from order placement through final delivery.</p>
             <div class="commerce-actions">
               <a class="btn btn-commerce" href="downloads/integrations.html" data-i18n="eshopCta">Download integrations</a>
+              <a class="btn btn-secondary" href="business/" data-i18n="businessSignup">Business registration</a>
             </div>
             <p class="commerce-compatibility" data-i18n="eshopCompatibility">WooCommerce and custom integrations are supported. Shopify integration is coming next.</p>
           </div>
@@ -2048,72 +2313,92 @@
             </a>
           </div>
         </div>
+        <div class="app-card glass-card" aria-labelledby="computer-app-title" data-computer-download hidden>
+          <h3 id="computer-app-title" data-i18n="computerTitle">DUTT for your computer</h3>
+          <p data-i18n="computerPlatforms">Windows, macOS and Linux</p>
+          <p class="desktop-install-tip" data-i18n="windowsInstallTip" data-windows-install-tip hidden>Windows: Google Chrome recommended</p>
+          <div class="download-buttons">
+            <a class="desktop-download" href="customer/?install=1">
+              <img src="customer/icons/Icon-192.png" width="44" height="44" alt="">
+              <span data-i18n="computerOpen">Install on PC/Mac</span>
+            </a>
+          </div>
+        </div>
       </div>
+
+    </section>
 
       <section class="section reveal" id="drivers">
         <h2 class="section-title" data-i18n="joinTitle">Join as a driver.</h2>
-        <p class="section-text" data-i18n="joinText">Interested drivers can submit an application and your team can contact them directly.</p>
+        <p class="section-text" data-i18n="joinText">Tell us where you want to deliver and how we can reach you.</p>
 
         <div class="form-wrap">
           <div class="form-card glass-card">
             <h3 data-i18n="formTitle">Driver application form</h3>
             <p data-i18n="formIntro">Fill out the form below and send your application directly to the dutt team.</p>
 
-            <form class="driver-form" action="https://formsubmit.co/info@dutt.gr" method="POST">
-              <input type="hidden" name="_subject" value="New driver application - dutt" />
-              <input type="hidden" name="_template" value="table" />
-              <input type="hidden" name="_next" value="https://dutt.gr/thanks.html" />
-              <input type="hidden" name="_captcha" value="true" />
-              <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+            <form class="driver-form" method="post" action="https://us-central1-sendygo-cd034.cloudfunctions.net/submitDriverWebApplication" hidden>
+              <input type="text" name="website" hidden tabindex="-1" autocomplete="off" />
 
               <div class="row">
                 <div class="field">
                   <label for="fullName" data-i18n="labelName">Full name</label>
-                  <input type="text" id="fullName" name="Full Name" required autocomplete="name" />
+                  <input type="text" id="fullName" name="fullName" required minlength="2" maxlength="100" autocomplete="name" />
                 </div>
                 <div class="field">
                   <label for="phone" data-i18n="labelPhone">Phone</label>
-                  <input type="tel" id="phone" name="Phone" required autocomplete="tel" />
+                  <input type="tel" id="phone" name="phone" required maxlength="30" autocomplete="tel" />
                 </div>
               </div>
 
               <div class="row">
                 <div class="field">
                   <label for="email" data-i18n="labelEmail">Email</label>
-                  <input type="email" id="email" name="Email" required autocomplete="email" />
+                  <input type="email" id="email" name="email" required maxlength="254" autocomplete="email" />
                 </div>
                 <div class="field">
                   <label for="city" data-i18n="labelCity">City</label>
-                  <input type="text" id="city" name="City" required autocomplete="address-level2" />
+                  <input type="text" id="city" name="city" required minlength="2" maxlength="80" autocomplete="address-level2" />
                 </div>
               </div>
 
               <div class="row">
                 <div class="field">
                   <label for="vehicle" data-i18n="labelVehicle">Vehicle type</label>
-                  <select id="vehicle" name="Vehicle Type" required>
+                  <select id="vehicle" name="vehicle" required>
                     <option value="" data-i18n="vehiclePlaceholder">Select one</option>
-                    <option data-i18n="vehicle1">Motorbike</option>
-                    <option data-i18n="vehicle2">Car</option>
-                    <option data-i18n="vehicle3">Van</option>
-                    <option data-i18n="vehicle4">Bicycle</option>
-                    <option data-i18n="vehicle5">Other</option>
+                    <option value="motorbike" data-i18n="vehicle1">Motorbike</option>
+                    <option value="car" data-i18n="vehicle2">Car</option>
+                    <option value="van" data-i18n="vehicle3">Van</option>
+                    <option value="bicycle" data-i18n="vehicle4">Bicycle</option>
+                    <option value="other" data-i18n="vehicle5">Other</option>
                   </select>
                 </div>
                 <div class="field">
                   <label for="availability" data-i18n="labelAvailability">Availability</label>
-                  <input type="text" id="availability" name="Availability" placeholder="e.g. Full-time / Part-time / Evenings" data-i18n-placeholder="availabilityPlaceholder" />
+                  <input type="text" id="availability" name="availability" maxlength="150" placeholder="e.g. evenings or weekends" data-i18n-placeholder="availabilityPlaceholder" />
                 </div>
               </div>
 
               <div class="field">
                 <label for="experience" data-i18n="labelMessage">Experience / short message</label>
-                <textarea id="experience" name="Message" placeholder="Tell us a few things about your availability, delivery experience, and area." data-i18n-placeholder="messagePlaceholder"></textarea>
+                <textarea id="experience" name="message" maxlength="1000" placeholder="Tell us a few things about your availability, delivery experience, and area." data-i18n-placeholder="messagePlaceholder"></textarea>
               </div>
 
+              <small><a class="privacy-link" href="privacy.html" target="_blank" rel="noopener" data-i18n="riderPrivacy">Privacy policy</a></small>
               <button type="submit" class="btn btn-primary btn-block" data-i18n="sendBtn">Send application</button>
 
             </form>
+            <div class="driver-feedback" role="status" aria-live="polite" tabindex="-1"></div>
+            <div class="rider-access">
+              <strong>DUTT Rider</strong>
+              <p data-i18n="riderRegister">To register, open DUTT Rider and select “Register”.</p>
+              <nav aria-label="DUTT Rider">
+                <a href="https://play.google.com/store/apps/details?id=gr.dutt.driver" target="_blank" rel="noopener noreferrer">Google Play</a>
+                <a href="https://apps.apple.com/gr/app/dutt-rider/id6762471943" target="_blank" rel="noopener noreferrer">App Store</a>
+              </nav>
+              <a href="mailto:info@dutt.gr?subject=DUTT%20Rider">info@dutt.gr</a>
+            </div>
           </div>
 
           <div class="form-side glass-card">
@@ -2192,7 +2477,6 @@
 
         </div>
       </section>
-    </section>
 
     <section class="section reveal">
       <div class="final-cta glass-card">
@@ -2242,6 +2526,8 @@
           <a class="footer-service-link" href="/complaints.html" data-i18n="footerLink7">Submit a complaint</a>
           <a class="footer-service-link" href="/service-terms.html" data-i18n="footerLink4">Service Provision Agreement</a>
           <a href="/service-terms.html#pricing" data-i18n="footerLink5">Price List</a>
+          <a href="/food-tariff.html" data-i18n="footerFoodTariff">Food Business Tariff</a>
+          <a href="/documents/service-terms-v1.7-2026-11-15.html#pricing" data-city-tariff-notice data-i18n="footerTariffNotice">New city tariffs from 15 November</a>
           <a href="/privacy.html" data-i18n="footerLink1">Privacy Policy</a>
           <a href="/terms.html" data-i18n="footerLink2">Terms of Use</a>
           <a href="/legal-archive.html" data-i18n="footerLink8">Legal document archive</a>
@@ -2258,6 +2544,8 @@
     </footer>
   </main>
 
+  <script src="driver-application.js?rev=20261208" defer></script>
+  <script src="app-downloads.js?rev=20261205-chrome-tip"></script>
   <script>
     const observer = new IntersectionObserver(
       (entries) => {
@@ -2270,14 +2558,67 @@
 
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
+    const menuToggle = document.querySelector(".nav-menu-toggle");
+    const mobileMenu = document.querySelector("#mobile-navigation");
+    const mobileMenuLinks = mobileMenu.querySelector(".mobile-menu-links");
+    const mobileLayout = window.matchMedia("(max-width: 900px)");
+    // Reuse desktop destinations and translation keys so both menus stay in sync.
+    document.querySelectorAll(".nav-links a, .nav-actions > a, .nav-right > a").forEach((link) => {
+      const copy = link.cloneNode(true);
+      copy.removeAttribute("class");
+      mobileMenuLinks.append(copy);
+    });
+    menuToggle.addEventListener("click", () => {
+      if (!mobileLayout.matches || mobileMenu.open) return;
+      mobileMenu.showModal();
+      menuToggle.setAttribute("aria-expanded", "true");
+      document.documentElement.classList.add("mobile-menu-open");
+    });
+    mobileMenu.querySelector(".mobile-menu-close").addEventListener("click", () => mobileMenu.close());
+    mobileMenu.addEventListener("close", () => {
+      menuToggle.setAttribute("aria-expanded", "false");
+      document.documentElement.classList.remove("mobile-menu-open");
+    });
+    mobileMenu.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab") return;
+      const first = mobileMenu.querySelector(".mobile-menu-close");
+      const last = mobileMenuLinks.lastElementChild;
+      if (event.shiftKey && document.activeElement === first && last) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+    mobileMenu.addEventListener("click", (event) => {
+      if (event.target.closest("a")) {
+        mobileMenu.close();
+      } else if (event.target === mobileMenu) {
+        const bounds = mobileMenu.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) mobileMenu.close();
+      }
+    });
+    mobileLayout.addEventListener("change", () => {
+      if (!mobileLayout.matches && mobileMenu.open) {
+        mobileMenu.close();
+        document.querySelector(".brand").focus();
+      }
+    });
+    window.addEventListener("pagehide", () => { if (mobileMenu.open) mobileMenu.close(); });
+
     const translations = {
       en: {
+        navMenu: "Menu",
+        navOpenMenu: "Open menu",
+        navCloseMenu: "Close menu",
         navFeatures: "Features",
         navEshops: "E-shops",
         navApps: "Apps",
         navDrivers: "Drivers",
         navInvestors: "Investors",
         navContact: "Contact",
+        businessSignup: "Business registration",
         navSignup: "Driver signup",
         eyebrow: "Same-hour delivery, reimagined",
         heroTitle1: "Move your city",
@@ -2376,13 +2717,21 @@
         eshopPlatformNote: "Whatever the platform, every order runs through the same Dutt delivery lifecycle.",
         appsTitle: "Download the apps.",
         androidTitle: "Android app",
+        navComputer: "Install on PC/Mac",
+        navMobile: "Android / iPhone",
+        computerTitle: "DUTT for your computer",
+        computerOpen: "Install on PC/Mac",
+        computerPlatforms: "Windows, macOS and Linux",
+        windowsInstallTip: "Windows: Google Chrome recommended",
         androidText: "Give Android users a direct path to install dutt and start using the platform immediately.",
         androidBtn: "Get it on Google Play",
         iosTitle: "iPhone app",
         iosText: "Give iOS users a premium direct path to the App Store version of dutt.",
         iosBtn: "Download on the App Store",
         joinTitle: "Join as a driver.",
-        joinText: "Interested drivers can submit an application and your team can contact them directly.",
+        joinText: "Tell us where you want to deliver and how we can reach you.",
+        riderPrivacy: "Privacy policy",
+        riderRegister: "To register, open DUTT Rider and select “Register”.",
         formTitle: "Driver application form",
         formIntro: "Fill out the form below and send your application directly to the dutt team.",
         labelName: "Full name",
@@ -2397,7 +2746,7 @@
         vehicle4: "Bicycle",
         vehicle5: "Other",
         labelAvailability: "Availability",
-        availabilityPlaceholder: "e.g. Full-time / Part-time / Evenings",
+        availabilityPlaceholder: "e.g. evenings or weekends",
         labelMessage: "Experience / short message",
         messagePlaceholder: "Tell us a few things about your availability, delivery experience, and area.",
         sendBtn: "Send application",
@@ -2441,17 +2790,23 @@
         footerLink3: "Delete Account",
         footerLink4: "Service Provision Agreement",
         footerLink5: "Price List",
+        footerFoodTariff: "Food Business Tariff",
+        footerTariffNotice: "New city tariffs from 15 November",
         footerLink6: "User and Consumer Obligations Charter",
         footerLink7: "Submit a complaint",
         footerLink8: "Legal document archive"
       },
       el: {
+        navMenu: "Μενού",
+        navOpenMenu: "Άνοιγμα μενού",
+        navCloseMenu: "Κλείσιμο μενού",
         navFeatures: "Χαρακτηριστικά",
         navEshops: "E-shops",
         navApps: "Εφαρμογές",
         navDrivers: "Διανομείς",
         navInvestors: "Investors",
         navContact: "Επικοινωνία",
+        businessSignup: "Εγγραφή επιχείρησης",
         navSignup: "Αίτηση διανομέα",
         eyebrow: "Same-hour delivery, reimagined",
         heroTitle1: "Μετακίνησε την πόλη σου",
@@ -2550,13 +2905,21 @@
         eshopPlatformNote: "Όποια κι αν είναι η πλατφόρμα, κάθε παραγγελία ακολουθεί τον ίδιο κύκλο διανομής Dutt.",
         appsTitle: "Κατέβασε τις εφαρμογές.",
         androidTitle: "Android εφαρμογή",
+        navComputer: "Εγκατάσταση για PC/Mac",
+        navMobile: "Android / iPhone",
+        computerTitle: "DUTT για τον υπολογιστή",
+        computerOpen: "Εγκατάσταση για PC/Mac",
+        computerPlatforms: "Windows, macOS και Linux",
+        windowsInstallTip: "Windows: προτείνεται το Google Chrome",
         androidText: "Δώσε στους χρήστες Android έναν άμεσο τρόπο να εγκαταστήσουν το dutt και να ξεκινήσουν αμέσως.",
         androidBtn: "Λήψη από Google Play",
         iosTitle: "iPhone εφαρμογή",
         iosText: "Δώσε στους χρήστες iOS έναν premium άμεσο δρόμο προς την App Store έκδοση του dutt.",
         iosBtn: "Λήψη από App Store",
         joinTitle: "Γίνε διανομέας.",
-        joinText: "Οι ενδιαφερόμενοι διανομείς μπορούν να στείλουν αίτηση και η ομάδα σας να επικοινωνήσει απευθείας μαζί τους.",
+        joinText: "Πες μας σε ποια πόλη θέλεις να κάνεις διανομές και πώς να επικοινωνήσουμε μαζί σου.",
+        riderPrivacy: "Πολιτική απορρήτου",
+        riderRegister: "Για εγγραφή, άνοιξε το DUTT Rider και επίλεξε «Εγγραφή».",
         formTitle: "Φόρμα αίτησης διανομέα",
         formIntro: "Συμπλήρωσε την παρακάτω φόρμα και στείλε την αίτησή σου απευθείας στην ομάδα του dutt.",
         labelName: "Ονοματεπώνυμο",
@@ -2571,7 +2934,7 @@
         vehicle4: "Ποδήλατο",
         vehicle5: "Άλλο",
         labelAvailability: "Διαθεσιμότητα",
-        availabilityPlaceholder: "π.χ. Πλήρης απασχόληση / Μερική / Απογευματινά",
+        availabilityPlaceholder: "π.χ. απογεύματα ή Σαββατοκύριακα",
         labelMessage: "Εμπειρία / σύντομο μήνυμα",
         messagePlaceholder: "Γράψε μας λίγα πράγματα για τη διαθεσιμότητά σου, την εμπειρία σου στις παραδόσεις και την περιοχή σου.",
         sendBtn: "Αποστολή αίτησης",
@@ -2615,6 +2978,8 @@
         footerLink3: "Διαγραφή Λογαριασμού",
         footerLink4: "Σύμβαση Όρων Παροχής",
         footerLink5: "Τιμοκατάλογος",
+        footerFoodTariff: "Τιμοκατάλογος εστίασης",
+        footerTariffNotice: "Νέες τιμές ανά πόλη από 15 Νοεμβρίου",
         footerLink6: "Χάρτης Υποχρεώσεων προς τον Χρήστη-Καταναλωτή",
         footerLink7: "Υποβολή παραπόνου ή καταγγελίας",
         footerLink8: "Αρχείο νομικών κειμένων"
@@ -2640,9 +3005,18 @@
         }
       });
 
+      document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+        const label = dict[el.getAttribute("data-i18n-aria-label")];
+        if (label) {
+          el.setAttribute("aria-label", label);
+          el.setAttribute("title", label);
+        }
+      });
+
       document.querySelectorAll(".lang-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.lang === lang);
       });
+      if (window.DuttDownloads) DuttDownloads.configure(document, navigator, { desktop: dict.navComputer, mobile: dict.navMobile });
     }
 
     document.querySelectorAll(".lang-btn").forEach((btn) => {

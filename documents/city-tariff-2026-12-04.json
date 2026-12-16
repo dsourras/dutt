@@ -1,0 +1,1651 @@
+{
+  "version": "launch_v15_city_tariffs",
+  "motorbikeMaxKg": 20,
+  "cities": [
+    "larisa",
+    "thessaloniki",
+    "athens"
+  ],
+  "rows": [
+    {
+      "km": 1,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 440,
+            "netCents": 355,
+            "vatCents": 85
+          },
+          "carOrVan": {
+            "grossCents": 616,
+            "netCents": 497,
+            "vatCents": 119
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 520,
+            "netCents": 419,
+            "vatCents": 101
+          },
+          "carOrVan": {
+            "grossCents": 728,
+            "netCents": 587,
+            "vatCents": 141
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 560,
+            "netCents": 452,
+            "vatCents": 108
+          },
+          "carOrVan": {
+            "grossCents": 784,
+            "netCents": 632,
+            "vatCents": 152
+          }
+        }
+      }
+    },
+    {
+      "km": 2,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 490,
+            "netCents": 395,
+            "vatCents": 95
+          },
+          "carOrVan": {
+            "grossCents": 686,
+            "netCents": 553,
+            "vatCents": 133
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 570,
+            "netCents": 460,
+            "vatCents": 110
+          },
+          "carOrVan": {
+            "grossCents": 798,
+            "netCents": 644,
+            "vatCents": 154
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 620,
+            "netCents": 500,
+            "vatCents": 120
+          },
+          "carOrVan": {
+            "grossCents": 868,
+            "netCents": 700,
+            "vatCents": 168
+          }
+        }
+      }
+    },
+    {
+      "km": 3,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 560,
+            "netCents": 452,
+            "vatCents": 108
+          },
+          "carOrVan": {
+            "grossCents": 784,
+            "netCents": 632,
+            "vatCents": 152
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 640,
+            "netCents": 516,
+            "vatCents": 124
+          },
+          "carOrVan": {
+            "grossCents": 896,
+            "netCents": 723,
+            "vatCents": 173
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 700,
+            "netCents": 565,
+            "vatCents": 135
+          },
+          "carOrVan": {
+            "grossCents": 980,
+            "netCents": 790,
+            "vatCents": 190
+          }
+        }
+      }
+    },
+    {
+      "km": 4,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 640,
+            "netCents": 516,
+            "vatCents": 124
+          },
+          "carOrVan": {
+            "grossCents": 896,
+            "netCents": 723,
+            "vatCents": 173
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 725,
+            "netCents": 585,
+            "vatCents": 140
+          },
+          "carOrVan": {
+            "grossCents": 1015,
+            "netCents": 819,
+            "vatCents": 196
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 795,
+            "netCents": 641,
+            "vatCents": 154
+          },
+          "carOrVan": {
+            "grossCents": 1113,
+            "netCents": 898,
+            "vatCents": 215
+          }
+        }
+      }
+    },
+    {
+      "km": 5,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 700,
+            "netCents": 565,
+            "vatCents": 135
+          },
+          "carOrVan": {
+            "grossCents": 980,
+            "netCents": 790,
+            "vatCents": 190
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 800,
+            "netCents": 645,
+            "vatCents": 155
+          },
+          "carOrVan": {
+            "grossCents": 1120,
+            "netCents": 903,
+            "vatCents": 217
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 880,
+            "netCents": 710,
+            "vatCents": 170
+          },
+          "carOrVan": {
+            "grossCents": 1232,
+            "netCents": 994,
+            "vatCents": 238
+          }
+        }
+      }
+    },
+    {
+      "km": 6,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 770,
+            "netCents": 621,
+            "vatCents": 149
+          },
+          "carOrVan": {
+            "grossCents": 1078,
+            "netCents": 869,
+            "vatCents": 209
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 880,
+            "netCents": 710,
+            "vatCents": 170
+          },
+          "carOrVan": {
+            "grossCents": 1232,
+            "netCents": 994,
+            "vatCents": 238
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 970,
+            "netCents": 782,
+            "vatCents": 188
+          },
+          "carOrVan": {
+            "grossCents": 1358,
+            "netCents": 1095,
+            "vatCents": 263
+          }
+        }
+      }
+    },
+    {
+      "km": 7,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 880,
+            "netCents": 710,
+            "vatCents": 170
+          },
+          "carOrVan": {
+            "grossCents": 1232,
+            "netCents": 994,
+            "vatCents": 238
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 1000,
+            "netCents": 806,
+            "vatCents": 194
+          },
+          "carOrVan": {
+            "grossCents": 1400,
+            "netCents": 1129,
+            "vatCents": 271
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 1105,
+            "netCents": 891,
+            "vatCents": 214
+          },
+          "carOrVan": {
+            "grossCents": 1547,
+            "netCents": 1248,
+            "vatCents": 299
+          }
+        }
+      }
+    },
+    {
+      "km": 8,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 990,
+            "netCents": 798,
+            "vatCents": 192
+          },
+          "carOrVan": {
+            "grossCents": 1386,
+            "netCents": 1118,
+            "vatCents": 268
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 1120,
+            "netCents": 903,
+            "vatCents": 217
+          },
+          "carOrVan": {
+            "grossCents": 1568,
+            "netCents": 1265,
+            "vatCents": 303
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 1240,
+            "netCents": 1000,
+            "vatCents": 240
+          },
+          "carOrVan": {
+            "grossCents": 1736,
+            "netCents": 1400,
+            "vatCents": 336
+          }
+        }
+      }
+    },
+    {
+      "km": 9,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 1115,
+            "netCents": 899,
+            "vatCents": 216
+          },
+          "carOrVan": {
+            "grossCents": 1561,
+            "netCents": 1259,
+            "vatCents": 302
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 1255,
+            "netCents": 1012,
+            "vatCents": 243
+          },
+          "carOrVan": {
+            "grossCents": 1757,
+            "netCents": 1417,
+            "vatCents": 340
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 1395,
+            "netCents": 1125,
+            "vatCents": 270
+          },
+          "carOrVan": {
+            "grossCents": 1953,
+            "netCents": 1575,
+            "vatCents": 378
+          }
+        }
+      }
+    },
+    {
+      "km": 10,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 1240,
+            "netCents": 1000,
+            "vatCents": 240
+          },
+          "carOrVan": {
+            "grossCents": 1736,
+            "netCents": 1400,
+            "vatCents": 336
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 1390,
+            "netCents": 1121,
+            "vatCents": 269
+          },
+          "carOrVan": {
+            "grossCents": 1946,
+            "netCents": 1569,
+            "vatCents": 377
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 1550,
+            "netCents": 1250,
+            "vatCents": 300
+          },
+          "carOrVan": {
+            "grossCents": 2170,
+            "netCents": 1750,
+            "vatCents": 420
+          }
+        }
+      }
+    },
+    {
+      "km": 11,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 1370,
+            "netCents": 1105,
+            "vatCents": 265
+          },
+          "carOrVan": {
+            "grossCents": 1918,
+            "netCents": 1547,
+            "vatCents": 371
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 1530,
+            "netCents": 1234,
+            "vatCents": 296
+          },
+          "carOrVan": {
+            "grossCents": 2142,
+            "netCents": 1727,
+            "vatCents": 415
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 1700,
+            "netCents": 1371,
+            "vatCents": 329
+          },
+          "carOrVan": {
+            "grossCents": 2380,
+            "netCents": 1919,
+            "vatCents": 461
+          }
+        }
+      }
+    },
+    {
+      "km": 12,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 1500,
+            "netCents": 1210,
+            "vatCents": 290
+          },
+          "carOrVan": {
+            "grossCents": 2100,
+            "netCents": 1694,
+            "vatCents": 406
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 1670,
+            "netCents": 1347,
+            "vatCents": 323
+          },
+          "carOrVan": {
+            "grossCents": 2338,
+            "netCents": 1885,
+            "vatCents": 453
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 1850,
+            "netCents": 1492,
+            "vatCents": 358
+          },
+          "carOrVan": {
+            "grossCents": 2590,
+            "netCents": 2089,
+            "vatCents": 501
+          }
+        }
+      }
+    },
+    {
+      "km": 13,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 1630,
+            "netCents": 1315,
+            "vatCents": 315
+          },
+          "carOrVan": {
+            "grossCents": 2282,
+            "netCents": 1840,
+            "vatCents": 442
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 1810,
+            "netCents": 1460,
+            "vatCents": 350
+          },
+          "carOrVan": {
+            "grossCents": 2534,
+            "netCents": 2044,
+            "vatCents": 490
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 2000,
+            "netCents": 1613,
+            "vatCents": 387
+          },
+          "carOrVan": {
+            "grossCents": 2800,
+            "netCents": 2258,
+            "vatCents": 542
+          }
+        }
+      }
+    },
+    {
+      "km": 14,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 1760,
+            "netCents": 1419,
+            "vatCents": 341
+          },
+          "carOrVan": {
+            "grossCents": 2464,
+            "netCents": 1987,
+            "vatCents": 477
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 1950,
+            "netCents": 1573,
+            "vatCents": 377
+          },
+          "carOrVan": {
+            "grossCents": 2730,
+            "netCents": 2202,
+            "vatCents": 528
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 2150,
+            "netCents": 1734,
+            "vatCents": 416
+          },
+          "carOrVan": {
+            "grossCents": 3010,
+            "netCents": 2427,
+            "vatCents": 583
+          }
+        }
+      }
+    },
+    {
+      "km": 15,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 1890,
+            "netCents": 1524,
+            "vatCents": 366
+          },
+          "carOrVan": {
+            "grossCents": 2646,
+            "netCents": 2134,
+            "vatCents": 512
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 2090,
+            "netCents": 1685,
+            "vatCents": 405
+          },
+          "carOrVan": {
+            "grossCents": 2926,
+            "netCents": 2360,
+            "vatCents": 566
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 2300,
+            "netCents": 1855,
+            "vatCents": 445
+          },
+          "carOrVan": {
+            "grossCents": 3220,
+            "netCents": 2597,
+            "vatCents": 623
+          }
+        }
+      }
+    },
+    {
+      "km": 16,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 2020,
+            "netCents": 1629,
+            "vatCents": 391
+          },
+          "carOrVan": {
+            "grossCents": 2828,
+            "netCents": 2281,
+            "vatCents": 547
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 2230,
+            "netCents": 1798,
+            "vatCents": 432
+          },
+          "carOrVan": {
+            "grossCents": 3122,
+            "netCents": 2518,
+            "vatCents": 604
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 2450,
+            "netCents": 1976,
+            "vatCents": 474
+          },
+          "carOrVan": {
+            "grossCents": 3430,
+            "netCents": 2766,
+            "vatCents": 664
+          }
+        }
+      }
+    },
+    {
+      "km": 17,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 2150,
+            "netCents": 1734,
+            "vatCents": 416
+          },
+          "carOrVan": {
+            "grossCents": 3010,
+            "netCents": 2427,
+            "vatCents": 583
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 2370,
+            "netCents": 1911,
+            "vatCents": 459
+          },
+          "carOrVan": {
+            "grossCents": 3318,
+            "netCents": 2676,
+            "vatCents": 642
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 2600,
+            "netCents": 2097,
+            "vatCents": 503
+          },
+          "carOrVan": {
+            "grossCents": 3640,
+            "netCents": 2935,
+            "vatCents": 705
+          }
+        }
+      }
+    },
+    {
+      "km": 18,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 2280,
+            "netCents": 1839,
+            "vatCents": 441
+          },
+          "carOrVan": {
+            "grossCents": 3192,
+            "netCents": 2574,
+            "vatCents": 618
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 2510,
+            "netCents": 2024,
+            "vatCents": 486
+          },
+          "carOrVan": {
+            "grossCents": 3514,
+            "netCents": 2834,
+            "vatCents": 680
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 2750,
+            "netCents": 2218,
+            "vatCents": 532
+          },
+          "carOrVan": {
+            "grossCents": 3850,
+            "netCents": 3105,
+            "vatCents": 745
+          }
+        }
+      }
+    },
+    {
+      "km": 19,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 2410,
+            "netCents": 1944,
+            "vatCents": 466
+          },
+          "carOrVan": {
+            "grossCents": 3374,
+            "netCents": 2721,
+            "vatCents": 653
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 2650,
+            "netCents": 2137,
+            "vatCents": 513
+          },
+          "carOrVan": {
+            "grossCents": 3710,
+            "netCents": 2992,
+            "vatCents": 718
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 2900,
+            "netCents": 2339,
+            "vatCents": 561
+          },
+          "carOrVan": {
+            "grossCents": 4060,
+            "netCents": 3274,
+            "vatCents": 786
+          }
+        }
+      }
+    },
+    {
+      "km": 20,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 2540,
+            "netCents": 2048,
+            "vatCents": 492
+          },
+          "carOrVan": {
+            "grossCents": 3556,
+            "netCents": 2868,
+            "vatCents": 688
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 2790,
+            "netCents": 2250,
+            "vatCents": 540
+          },
+          "carOrVan": {
+            "grossCents": 3906,
+            "netCents": 3150,
+            "vatCents": 756
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 3050,
+            "netCents": 2460,
+            "vatCents": 590
+          },
+          "carOrVan": {
+            "grossCents": 4270,
+            "netCents": 3444,
+            "vatCents": 826
+          }
+        }
+      }
+    },
+    {
+      "km": 21,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 2670,
+            "netCents": 2153,
+            "vatCents": 517
+          },
+          "carOrVan": {
+            "grossCents": 3738,
+            "netCents": 3015,
+            "vatCents": 723
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 2930,
+            "netCents": 2363,
+            "vatCents": 567
+          },
+          "carOrVan": {
+            "grossCents": 4102,
+            "netCents": 3308,
+            "vatCents": 794
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 3200,
+            "netCents": 2581,
+            "vatCents": 619
+          },
+          "carOrVan": {
+            "grossCents": 4480,
+            "netCents": 3613,
+            "vatCents": 867
+          }
+        }
+      }
+    },
+    {
+      "km": 22,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 2800,
+            "netCents": 2258,
+            "vatCents": 542
+          },
+          "carOrVan": {
+            "grossCents": 3920,
+            "netCents": 3161,
+            "vatCents": 759
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 3070,
+            "netCents": 2476,
+            "vatCents": 594
+          },
+          "carOrVan": {
+            "grossCents": 4298,
+            "netCents": 3466,
+            "vatCents": 832
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 3350,
+            "netCents": 2702,
+            "vatCents": 648
+          },
+          "carOrVan": {
+            "grossCents": 4690,
+            "netCents": 3782,
+            "vatCents": 908
+          }
+        }
+      }
+    },
+    {
+      "km": 23,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 2930,
+            "netCents": 2363,
+            "vatCents": 567
+          },
+          "carOrVan": {
+            "grossCents": 4102,
+            "netCents": 3308,
+            "vatCents": 794
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 3210,
+            "netCents": 2589,
+            "vatCents": 621
+          },
+          "carOrVan": {
+            "grossCents": 4494,
+            "netCents": 3624,
+            "vatCents": 870
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 3500,
+            "netCents": 2823,
+            "vatCents": 677
+          },
+          "carOrVan": {
+            "grossCents": 4900,
+            "netCents": 3952,
+            "vatCents": 948
+          }
+        }
+      }
+    },
+    {
+      "km": 24,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 3060,
+            "netCents": 2468,
+            "vatCents": 592
+          },
+          "carOrVan": {
+            "grossCents": 4284,
+            "netCents": 3455,
+            "vatCents": 829
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 3350,
+            "netCents": 2702,
+            "vatCents": 648
+          },
+          "carOrVan": {
+            "grossCents": 4690,
+            "netCents": 3782,
+            "vatCents": 908
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 3650,
+            "netCents": 2944,
+            "vatCents": 706
+          },
+          "carOrVan": {
+            "grossCents": 5110,
+            "netCents": 4121,
+            "vatCents": 989
+          }
+        }
+      }
+    },
+    {
+      "km": 25,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 3190,
+            "netCents": 2573,
+            "vatCents": 617
+          },
+          "carOrVan": {
+            "grossCents": 4466,
+            "netCents": 3602,
+            "vatCents": 864
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 3490,
+            "netCents": 2815,
+            "vatCents": 675
+          },
+          "carOrVan": {
+            "grossCents": 4886,
+            "netCents": 3940,
+            "vatCents": 946
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 3800,
+            "netCents": 3065,
+            "vatCents": 735
+          },
+          "carOrVan": {
+            "grossCents": 5320,
+            "netCents": 4290,
+            "vatCents": 1030
+          }
+        }
+      }
+    },
+    {
+      "km": 26,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 3320,
+            "netCents": 2677,
+            "vatCents": 643
+          },
+          "carOrVan": {
+            "grossCents": 4648,
+            "netCents": 3748,
+            "vatCents": 900
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 3630,
+            "netCents": 2927,
+            "vatCents": 703
+          },
+          "carOrVan": {
+            "grossCents": 5082,
+            "netCents": 4098,
+            "vatCents": 984
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 3950,
+            "netCents": 3185,
+            "vatCents": 765
+          },
+          "carOrVan": {
+            "grossCents": 5530,
+            "netCents": 4460,
+            "vatCents": 1070
+          }
+        }
+      }
+    },
+    {
+      "km": 27,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 3450,
+            "netCents": 2782,
+            "vatCents": 668
+          },
+          "carOrVan": {
+            "grossCents": 4830,
+            "netCents": 3895,
+            "vatCents": 935
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 3770,
+            "netCents": 3040,
+            "vatCents": 730
+          },
+          "carOrVan": {
+            "grossCents": 5278,
+            "netCents": 4256,
+            "vatCents": 1022
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 4100,
+            "netCents": 3306,
+            "vatCents": 794
+          },
+          "carOrVan": {
+            "grossCents": 5740,
+            "netCents": 4629,
+            "vatCents": 1111
+          }
+        }
+      }
+    },
+    {
+      "km": 28,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 3580,
+            "netCents": 2887,
+            "vatCents": 693
+          },
+          "carOrVan": {
+            "grossCents": 5012,
+            "netCents": 4042,
+            "vatCents": 970
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 3910,
+            "netCents": 3153,
+            "vatCents": 757
+          },
+          "carOrVan": {
+            "grossCents": 5474,
+            "netCents": 4415,
+            "vatCents": 1059
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 4250,
+            "netCents": 3427,
+            "vatCents": 823
+          },
+          "carOrVan": {
+            "grossCents": 5950,
+            "netCents": 4798,
+            "vatCents": 1152
+          }
+        }
+      }
+    },
+    {
+      "km": 29,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 3710,
+            "netCents": 2992,
+            "vatCents": 718
+          },
+          "carOrVan": {
+            "grossCents": 5194,
+            "netCents": 4189,
+            "vatCents": 1005
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 4050,
+            "netCents": 3266,
+            "vatCents": 784
+          },
+          "carOrVan": {
+            "grossCents": 5670,
+            "netCents": 4573,
+            "vatCents": 1097
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 4400,
+            "netCents": 3548,
+            "vatCents": 852
+          },
+          "carOrVan": {
+            "grossCents": 6160,
+            "netCents": 4968,
+            "vatCents": 1192
+          }
+        }
+      }
+    },
+    {
+      "km": 30,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 3840,
+            "netCents": 3097,
+            "vatCents": 743
+          },
+          "carOrVan": {
+            "grossCents": 5376,
+            "netCents": 4335,
+            "vatCents": 1041
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 4190,
+            "netCents": 3379,
+            "vatCents": 811
+          },
+          "carOrVan": {
+            "grossCents": 5866,
+            "netCents": 4731,
+            "vatCents": 1135
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 4550,
+            "netCents": 3669,
+            "vatCents": 881
+          },
+          "carOrVan": {
+            "grossCents": 6370,
+            "netCents": 5137,
+            "vatCents": 1233
+          }
+        }
+      }
+    },
+    {
+      "km": 31,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 3970,
+            "netCents": 3202,
+            "vatCents": 768
+          },
+          "carOrVan": {
+            "grossCents": 5558,
+            "netCents": 4482,
+            "vatCents": 1076
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 4330,
+            "netCents": 3492,
+            "vatCents": 838
+          },
+          "carOrVan": {
+            "grossCents": 6062,
+            "netCents": 4889,
+            "vatCents": 1173
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 4700,
+            "netCents": 3790,
+            "vatCents": 910
+          },
+          "carOrVan": {
+            "grossCents": 6580,
+            "netCents": 5306,
+            "vatCents": 1274
+          }
+        }
+      }
+    },
+    {
+      "km": 32,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 4100,
+            "netCents": 3306,
+            "vatCents": 794
+          },
+          "carOrVan": {
+            "grossCents": 5740,
+            "netCents": 4629,
+            "vatCents": 1111
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 4470,
+            "netCents": 3605,
+            "vatCents": 865
+          },
+          "carOrVan": {
+            "grossCents": 6258,
+            "netCents": 5047,
+            "vatCents": 1211
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 4850,
+            "netCents": 3911,
+            "vatCents": 939
+          },
+          "carOrVan": {
+            "grossCents": 6790,
+            "netCents": 5476,
+            "vatCents": 1314
+          }
+        }
+      }
+    },
+    {
+      "km": 33,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 4230,
+            "netCents": 3411,
+            "vatCents": 819
+          },
+          "carOrVan": {
+            "grossCents": 5922,
+            "netCents": 4776,
+            "vatCents": 1146
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 4610,
+            "netCents": 3718,
+            "vatCents": 892
+          },
+          "carOrVan": {
+            "grossCents": 6454,
+            "netCents": 5205,
+            "vatCents": 1249
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 5000,
+            "netCents": 4032,
+            "vatCents": 968
+          },
+          "carOrVan": {
+            "grossCents": 7000,
+            "netCents": 5645,
+            "vatCents": 1355
+          }
+        }
+      }
+    },
+    {
+      "km": 34,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 4360,
+            "netCents": 3516,
+            "vatCents": 844
+          },
+          "carOrVan": {
+            "grossCents": 6104,
+            "netCents": 4923,
+            "vatCents": 1181
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 4750,
+            "netCents": 3831,
+            "vatCents": 919
+          },
+          "carOrVan": {
+            "grossCents": 6650,
+            "netCents": 5363,
+            "vatCents": 1287
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 5150,
+            "netCents": 4153,
+            "vatCents": 997
+          },
+          "carOrVan": {
+            "grossCents": 7210,
+            "netCents": 5815,
+            "vatCents": 1395
+          }
+        }
+      }
+    },
+    {
+      "km": 35,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 4490,
+            "netCents": 3621,
+            "vatCents": 869
+          },
+          "carOrVan": {
+            "grossCents": 6286,
+            "netCents": 5069,
+            "vatCents": 1217
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 4890,
+            "netCents": 3944,
+            "vatCents": 946
+          },
+          "carOrVan": {
+            "grossCents": 6846,
+            "netCents": 5521,
+            "vatCents": 1325
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 5300,
+            "netCents": 4274,
+            "vatCents": 1026
+          },
+          "carOrVan": {
+            "grossCents": 7420,
+            "netCents": 5984,
+            "vatCents": 1436
+          }
+        }
+      }
+    },
+    {
+      "km": 36,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 4620,
+            "netCents": 3726,
+            "vatCents": 894
+          },
+          "carOrVan": {
+            "grossCents": 6468,
+            "netCents": 5216,
+            "vatCents": 1252
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 5030,
+            "netCents": 4056,
+            "vatCents": 974
+          },
+          "carOrVan": {
+            "grossCents": 7042,
+            "netCents": 5679,
+            "vatCents": 1363
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 5450,
+            "netCents": 4395,
+            "vatCents": 1055
+          },
+          "carOrVan": {
+            "grossCents": 7630,
+            "netCents": 6153,
+            "vatCents": 1477
+          }
+        }
+      }
+    },
+    {
+      "km": 37,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 4750,
+            "netCents": 3831,
+            "vatCents": 919
+          },
+          "carOrVan": {
+            "grossCents": 6650,
+            "netCents": 5363,
+            "vatCents": 1287
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 5170,
+            "netCents": 4169,
+            "vatCents": 1001
+          },
+          "carOrVan": {
+            "grossCents": 7238,
+            "netCents": 5837,
+            "vatCents": 1401
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 5600,
+            "netCents": 4516,
+            "vatCents": 1084
+          },
+          "carOrVan": {
+            "grossCents": 7840,
+            "netCents": 6323,
+            "vatCents": 1517
+          }
+        }
+      }
+    },
+    {
+      "km": 38,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 4880,
+            "netCents": 3935,
+            "vatCents": 945
+          },
+          "carOrVan": {
+            "grossCents": 6832,
+            "netCents": 5510,
+            "vatCents": 1322
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 5310,
+            "netCents": 4282,
+            "vatCents": 1028
+          },
+          "carOrVan": {
+            "grossCents": 7434,
+            "netCents": 5995,
+            "vatCents": 1439
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 5750,
+            "netCents": 4637,
+            "vatCents": 1113
+          },
+          "carOrVan": {
+            "grossCents": 8050,
+            "netCents": 6492,
+            "vatCents": 1558
+          }
+        }
+      }
+    },
+    {
+      "km": 39,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 5010,
+            "netCents": 4040,
+            "vatCents": 970
+          },
+          "carOrVan": {
+            "grossCents": 7014,
+            "netCents": 5656,
+            "vatCents": 1358
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 5450,
+            "netCents": 4395,
+            "vatCents": 1055
+          },
+          "carOrVan": {
+            "grossCents": 7630,
+            "netCents": 6153,
+            "vatCents": 1477
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 5900,
+            "netCents": 4758,
+            "vatCents": 1142
+          },
+          "carOrVan": {
+            "grossCents": 8260,
+            "netCents": 6661,
+            "vatCents": 1599
+          }
+        }
+      }
+    },
+    {
+      "km": 40,
+      "cities": {
+        "larisa": {
+          "standard": {
+            "grossCents": 5140,
+            "netCents": 4145,
+            "vatCents": 995
+          },
+          "carOrVan": {
+            "grossCents": 7196,
+            "netCents": 5803,
+            "vatCents": 1393
+          }
+        },
+        "thessaloniki": {
+          "standard": {
+            "grossCents": 5590,
+            "netCents": 4508,
+            "vatCents": 1082
+          },
+          "carOrVan": {
+            "grossCents": 7826,
+            "netCents": 6311,
+            "vatCents": 1515
+          }
+        },
+        "athens": {
+          "standard": {
+            "grossCents": 6050,
+            "netCents": 4879,
+            "vatCents": 1171
+          },
+          "carOrVan": {
+            "grossCents": 8470,
+            "netCents": 6831,
+            "vatCents": 1639
+          }
+        }
+      }
+    }
+  ]
+}

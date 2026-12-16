@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "gr.dutt.customer",
+      "sha256_cert_fingerprints": [
+        "44:5E:1D:FC:15:D8:EE:7B:E4:4E:83:14:A4:68:25:97:4C:D3:BB:C7:17:12:95:15:69:4D:C1:C1:79:D0:C0:B5",
+        "91:9E:78:6C:94:D3:9B:3E:BD:EB:FD:44:32:B2:8F:C9:48:08:14:81:E9:B1:7F:22:36:D1:AF:E2:1F:EF:02:98"
+      ]
+    }
+  }
+]

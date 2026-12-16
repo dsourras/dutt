@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 1,
+  "publishedOn": "2026-12-04",
+  "currency": "EUR",
+  "vatIncluded": false,
+  "distanceBasis": "road_route_meters",
+  "minimumBillableMeters": 1000,
+  "maximumMeters": 40000,
+  "interpolation": "linear_per_meter_rounded_up_to_cent",
+  "cities": [
+    "larisa",
+    "thessaloniki",
+    "athens"
+  ],
+  "rows": [
+    {
+      "km": 1,
+      "netCents": {
+        "larisa": 330,
+        "thessaloniki": 390,
+        "athens": 410
+      }
+    },
+    {
+      "km": 2,
+      "netCents": {
+        "larisa": 370,
+        "thessaloniki": 430,
+        "athens": 450
+      }
+    },
+    {
+      "km": 3,
+      "netCents": {
+        "larisa": 410,
+        "thessaloniki": 470,
+        "athens": 490
+      }
+    },
+    {
+      "km": 4,
+      "netCents": {
+        "larisa": 460,
+        "thessaloniki": 520,
+        "athens": 540
+      }
+    },
+    {
+      "km": 5,
+      "netCents": {
+        "larisa": 510,
+        "thessaloniki": 570,
+        "athens": 590
+      }
+    },
+    {
+      "km": 6,
+      "netCents": {
+        "larisa": 560,
+        "thessaloniki": 620,
+        "athens": 640
+      }
+    },
+    {
+      "km": 7,
+      "netCents": {
+        "larisa": 610,
+        "thessaloniki": 670,
+        "athens": 690
+      }
+    },
+    {
+      "km": 8,
+      "netCents": {
+        "larisa": 680,
+        "thessaloniki": 740,
+        "athens": 760
+      }
+    },
+    {
+      "km": 9,
+      "netCents": {
+        "larisa": 750,
+        "thessaloniki": 810,
+        "athens": 830
+      }
+    },
+    {
+      "km": 10,
+      "netCents": {
+        "larisa": 830,
+        "thessaloniki": 890,
+        "athens": 910
+      }
+    },
+    {
+      "km": 11,
+      "netCents": {
+        "larisa": 910,
+        "thessaloniki": 960,
+        "athens": 980
+      }
+    },
+    {
+      "km": 12,
+      "netCents": {
+        "larisa": 970,
+        "thessaloniki": 1030,
+        "athens": 1050
+      }
+    },
+    {
+      "km": 13,
+      "netCents": {
+        "larisa": 1060,
+        "thessaloniki": 1110,
+        "athens": 1130
+      }
+    },
+    {
+      "km": 14,
+      "netCents": {
+        "larisa": 1140,
+        "thessaloniki": 1190,
+        "athens": 1220
+      }
+    },
+    {
+      "km": 15,
+      "netCents": {
+        "larisa": 1220,
+        "thessaloniki": 1280,
+        "athens": 1300
+      }
+    },
+    {
+      "km": 16,
+      "netCents": {
+        "larisa": 1290,
+        "thessaloniki": 1350,
+        "athens": 1370
+      }
+    },
+    {
+      "km": 17,
+      "netCents": {
+        "larisa": 1360,
+        "thessaloniki": 1420,
+        "athens": 1440
+      }
+    },
+    {
+      "km": 18,
+      "netCents": {
+        "larisa": 1430,
+        "thessaloniki": 1490,
+        "athens": 1510
+      }
+    },
+    {
+      "km": 19,
+      "netCents": {
+        "larisa": 1500,
+        "thessaloniki": 1560,
+        "athens": 1580
+      }
+    },
+    {
+      "km": 20,
+      "netCents": {
+        "larisa": 1580,
+        "thessaloniki": 1630,
+        "athens": 1650
+      }
+    },
+    {
+      "km": 21,
+      "netCents": {
+        "larisa": 1640,
+        "thessaloniki": 1700,
+        "athens": 1720
+      }
+    },
+    {
+      "km": 22,
+      "netCents": {
+        "larisa": 1710,
+        "thessaloniki": 1770,
+        "athens": 1790
+      }
+    },
+    {
+      "km": 23,
+      "netCents": {
+        "larisa": 1780,
+        "thessaloniki": 1840,
+        "athens": 1860
+      }
+    },
+    {
+      "km": 24,
+      "netCents": {
+        "larisa": 1840,
+        "thessaloniki": 1900,
+        "athens": 1920
+      }
+    },
+    {
+      "km": 25,
+      "netCents": {
+        "larisa": 1910,
+        "thessaloniki": 1970,
+        "athens": 1990
+      }
+    },
+    {
+      "km": 26,
+      "netCents": {
+        "larisa": 1990,
+        "thessaloniki": 2040,
+        "athens": 2060
+      }
+    },
+    {
+      "km": 27,
+      "netCents": {
+        "larisa": 2060,
+        "thessaloniki": 2110,
+        "athens": 2130
+      }
+    },
+    {
+      "km": 28,
+      "netCents": {
+        "larisa": 2130,
+        "thessaloniki": 2180,
+        "athens": 2200
+      }
+    },
+    {
+      "km": 29,
+      "netCents": {
+        "larisa": 2200,
+        "thessaloniki": 2260,
+        "athens": 2280
+      }
+    },
+    {
+      "km": 30,
+      "netCents": {
+        "larisa": 2270,
+        "thessaloniki": 2330,
+        "athens": 2350
+      }
+    },
+    {
+      "km": 31,
+      "netCents": {
+        "larisa": 2340,
+        "thessaloniki": 2400,
+        "athens": 2420
+      }
+    },
+    {
+      "km": 32,
+      "netCents": {
+        "larisa": 2410,
+        "thessaloniki": 2470,
+        "athens": 2490
+      }
+    },
+    {
+      "km": 33,
+      "netCents": {
+        "larisa": 2480,
+        "thessaloniki": 2540,
+        "athens": 2560
+      }
+    },
+    {
+      "km": 34,
+      "netCents": {
+        "larisa": 2550,
+        "thessaloniki": 2610,
+        "athens": 2630
+      }
+    },
+    {
+      "km": 35,
+      "netCents": {
+        "larisa": 2620,
+        "thessaloniki": 2680,
+        "athens": 2700
+      }
+    },
+    {
+      "km": 36,
+      "netCents": {
+        "larisa": 2690,
+        "thessaloniki": 2750,
+        "athens": 2770
+      }
+    },
+    {
+      "km": 37,
+      "netCents": {
+        "larisa": 2760,
+        "thessaloniki": 2820,
+        "athens": 2840
+      }
+    },
+    {
+      "km": 38,
+      "netCents": {
+        "larisa": 2830,
+        "thessaloniki": 2890,
+        "athens": 2910
+      }
+    },
+    {
+      "km": 39,
+      "netCents": {
+        "larisa": 2900,
+        "thessaloniki": 2960,
+        "athens": 2980
+      }
+    },
+    {
+      "km": 40,
+      "netCents": {
+        "larisa": 2970,
+        "thessaloniki": 3030,
+        "athens": 3050
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appID": "8949AVDA6R.gr.dutt.customer",
+        "paths": [
+          "/return-complete",
+          "/return-complete/*"
+        ]
+      }
+    ]
+  }
+}

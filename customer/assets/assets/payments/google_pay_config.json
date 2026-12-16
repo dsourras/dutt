@@ -1,0 +1,37 @@
+{
+  "provider": "google_pay",
+  "data": {
+    "environment": "TEST",
+    "apiVersion": 2,
+    "apiVersionMinor": 0,
+    "allowedPaymentMethods": [
+      {
+        "type": "CARD",
+        "parameters": {
+          "allowedAuthMethods": [
+            "PAN_ONLY",
+            "CRYPTOGRAM_3DS"
+          ],
+          "allowedCardNetworks": [
+            "MASTERCARD",
+            "VISA"
+          ]
+        },
+        "tokenizationSpecification": {
+          "type": "PAYMENT_GATEWAY",
+          "parameters": {
+            "gateway": "vivawallet",
+            "gatewayMerchantId": "aca12cfc-c21b-4255-ac71-e0aedbbfc941"
+          }
+        }
+      }
+    ],
+    "merchantInfo": {
+      "merchantName": "DUTT"
+    },
+    "transactionInfo": {
+      "countryCode": "GR",
+      "currencyCode": "EUR"
+    }
+  }
+}
