@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 
-const agreement = readFileSync(new URL('../service-terms.html', import.meta.url), 'utf8');
+const agreement = readFileSync(new URL('../legal/versions/service-terms-v1.6-2026-11-07.html', import.meta.url), 'utf8');
 const homepage = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const generalTerms = readFileSync(new URL('../terms.html', import.meta.url), 'utf8');
 

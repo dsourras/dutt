@@ -10,6 +10,10 @@
   const addressCurrent = Date.now() >= Date.parse("2026-12-20T17:30:00+02:00");
   const url = new URL(window.location.href);
 
+  if (url.searchParams.has("archive")) {
+    const archived = {"/service-terms.html": "/legal/versions/service-terms-v1.6-2026-11-07.html", "/consumer-charter.html": "/legal/versions/consumer-charter-v1.5-2026-11-07.html"}[url.pathname];
+    if (archived) { window.location.replace(archived + url.hash); return; }
+  }
   if (current && !url.searchParams.has("archive")) {
     const pages = larisaCurrent ? {
       "/service-terms.html": addressCurrent ? "/documents/service-terms-v1.9-2026-12-20.html" : "/documents/service-terms-v1.8-2026-12-04.html",

@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 
-const charter = readFileSync(new URL('../consumer-charter.html', import.meta.url), 'utf8');
+const charter = readFileSync(new URL('../legal/versions/consumer-charter-v1.5-2026-11-07.html', import.meta.url), 'utf8');
 const homepage = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const terms = readFileSync(new URL('../terms.html', import.meta.url), 'utf8');
-const agreement = readFileSync(new URL('../service-terms.html', import.meta.url), 'utf8');
+const agreement = readFileSync(new URL('../legal/versions/service-terms-v1.6-2026-11-07.html', import.meta.url), 'utf8');
 const complaints = readFileSync(new URL('../complaints.html', import.meta.url), 'utf8');
 
 function scriptValue(name) {

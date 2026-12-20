@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-for (const file of ['service-terms.html', 'consumer-charter.html']) {
+for (const file of ['legal/versions/service-terms-v1.6-2026-11-07.html', 'legal/versions/consumer-charter-v1.5-2026-11-07.html']) {
   const html = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
   test(`${file}: preserves the balanced refusal tariff in both languages while restoring outbound pricing`, () => {
     for (const marker of ['max(€1,50, €0,50 × d) + €0,30', 'max(€1.50, €0.50 × d) + €0.30',

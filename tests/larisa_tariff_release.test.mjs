@@ -13,7 +13,7 @@ test("one timestamp selects the new terms, charter and food tariff while archive
    window:{location:{href:`https://dutt.gr/${pathname}.html${query}#pricing`,replace:x=>changes.push(x)}},document:{addEventListener(){}}});return changes;}
   assert.deepEqual(visit(at),[`/documents/${next}#pricing`]);
   assert.deepEqual(visit(at-1),previous?[`/documents/${previous}#pricing`]:[]);
-  assert.deepEqual(visit(at,"?archive=1"),[]);
+  assert.deepEqual(visit(at,"?archive=1"),pathname==="food-tariff"?[]:[`/legal/versions/${pathname}-${pathname==="service-terms"?"v1.6":"v1.5"}-2026-11-07.html#pricing`]);
  }
 });
 test("dated food tariff includes the 40 agreed Larisa rows and unchanged other cities",()=>{
