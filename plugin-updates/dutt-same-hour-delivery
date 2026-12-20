@@ -1,15 +1,15 @@
 {
   "id": "https://dutt.gr/plugin-updates/dutt-same-hour-delivery",
   "slug": "dutt-same-hour-delivery",
-  "version": "1.2.6",
+  "version": "1.2.7",
   "url": "https://dutt.gr/downloads/woocommerce-installation.html",
-  "package": "https://dutt.gr/downloads/dutt-same-hour-delivery-1.2.6.zip",
-  "sha256": "d51b4b872405ae4da32b63e7eb1f99c06f2c250297b7975aa1196a91f591a46a",
-  "size_bytes": 111174,
+  "package": "https://dutt.gr/downloads/dutt-same-hour-delivery-1.2.7.zip",
+  "sha256": "a01e0dc381bbced2cef54531d372a7ac229d41eb01749f980fce142286847105",
+  "size_bytes": 112162,
   "requires": "6.9",
   "tested": "7.0",
   "requires_php": "8.0",
   "requires_woocommerce": "8.8",
   "tested_woocommerce": "10.9",
-  "last_updated": "2026-12-20 10:07:10"
+  "last_updated": "2026-12-20 13:36:46"
 }
