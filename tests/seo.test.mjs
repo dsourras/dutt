@@ -39,3 +39,16 @@ test('internal page and sitemap destinations exist in the release tree', () => {
     assert.ok(existsSync(path.join(root, target)), `sitemap: ${url}`);
   }
 });
+
+test('organization identity and social profiles are machine-readable and visible', () => {
+  const html = read('courier-larisa.html');
+  const json = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)?.[1];
+  const org = JSON.parse(json);
+  assert.equal(org['@type'], 'Organization');
+  assert.equal(org.name, 'DUTT');
+  assert.equal(org.url, 'https://dutt.gr/');
+  assert.equal(org.email, 'info@dutt.gr');
+  assert.equal(org.address.addressLocality, 'Λάρισα');
+  for (const url of org.sameAs) assert.ok(html.includes(`href="${url}"`));
+  assert.match(html, /Συχνές ερωτήσεις/);
+});
