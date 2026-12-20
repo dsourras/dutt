@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = file => readFileSync(path.join(root, file), 'utf8');
-const pages = ['courier-larisa.html', 'blog/index.html', 'blog/amesi-paradosi-eshop.html', 'blog/epilogi-courier-epixeiriseis.html'];
+const pages = ['astikes-dianomes.html', 'courier-larisa.html', 'blog/index.html', 'blog/amesi-paradosi-eshop.html', 'blog/epilogi-courier-epixeiriseis.html'];
 
 test('Greek pages are discoverable, canonical and have descriptive metadata', () => {
   const sitemap = read('sitemap.xml');
@@ -22,7 +22,16 @@ test('Greek pages are discoverable, canonical and have descriptive metadata', ()
     assert.equal((html.match(/<h1>/g) || []).length, 1);
   }
   assert.match(read('index.html'), /href="\/courier-larisa\.html"/);
+  assert.match(read('index.html'), /href="\/astikes-dianomes\.html"/);
   assert.match(read('index.html'), /href="\/blog\/"/);
+});
+
+test('national service information distinguishes current coverage from future expansion', () => {
+  const page = read('astikes-dianomes.html');
+  assert.match(page, /λειτουργεί προς το παρόν στη Λάρισα/);
+  assert.match(page, /δεν εξυπηρετούνται προς το παρόν/);
+  assert.match(page, /Αθήνα, τη Θεσσαλονίκη/);
+  assert.match(page, /χωρίς να έχει ανακοινωθεί ημερομηνία/);
 });
 
 test('internal page and sitemap destinations exist in the release tree', () => {
