@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {createHash} from 'node:crypto';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const cutoff = Date.parse('2026-12-20T17:30:00+02:00');
+const cutoff = Date.parse('2026-12-20T17:45:00+02:00');
 
 function visit(page, now) {
   const changes = [];

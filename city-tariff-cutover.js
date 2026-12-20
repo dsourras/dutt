@@ -7,7 +7,7 @@
   const current = Date.now() >= effectiveAt;
   const larisaEffectiveAt = Date.parse("2026-12-04T00:05:00Z");
   const larisaCurrent = Date.now() >= larisaEffectiveAt;
-  const addressCurrent = Date.now() >= Date.parse("2026-12-20T17:30:00+02:00");
+  const addressCurrent = Date.now() >= Date.parse("2026-12-20T17:45:00+02:00");
   const url = new URL(window.location.href);
 
   if (url.searchParams.has("archive")) {
