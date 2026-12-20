@@ -20,10 +20,13 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "documents"
 parser = argparse.ArgumentParser()
 parser.add_argument("--larisa-release", action="store_true")
+parser.add_argument("--address-release", action="store_true")
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument("--city-preview", action="store_true")
 mode.add_argument("--city-effective-date", type=date.fromisoformat)
 args = parser.parse_args()
+if args.address_release and (args.city_effective_date is None or args.city_preview or args.larisa_release):
+    parser.error("--address-release requires --city-effective-date and cannot be combined with other release modes")
 effective = args.city_effective_date
 city = args.city_preview or effective is not None
 date_label = effective.strftime("%d/%m/%Y") if effective else (
@@ -124,10 +127,12 @@ def footer(canvas, document):
 
 def build(filename, title, subtitle, content):
     target = OUT / filename
+    public_url = ("https://dutt.gr/consumer-charter.html" if args.address_release and filename.startswith("DUTT-Consumer-Charter")
+                  else "https://dutt.gr/service-terms.html#pricing")
     story = [para("DUTT", TITLE), para(escape(title), TITLE), para(escape(subtitle)),
              para("Πάροχος: ΣΟΥΡΡΑΣ ΔΗΜΗΤΡΙΟΣ | ΑΦΜ 103922076 | Α.Μ. ΕΕΤΤ 26-109"),
-             para("Έδρα: ΚΟΥΤΛΙΜΠΑΝΑ 5, ΛΑΡΙΣΑ 41222 | info@dutt.gr | 241 400 5377"),
-             para('Δημόσια έκδοση: <link href="https://dutt.gr/service-terms.html#pricing">https://dutt.gr/service-terms.html#pricing</link>'),
+             para(("Έδρα: ΜΑΝΔΗΛΑΡΑ 1, ΛΑΡΙΣΑ 41222" if args.address_release else "Έδρα: ΚΟΥΤΛΙΜΠΑΝΑ 5, ΛΑΡΙΣΑ 41222") + " | info@dutt.gr | 241 400 5377"),
+             para(f'Δημόσια έκδοση: <link href="{public_url}">{public_url}</link>'),
              Spacer(1, 8), *content]
     doc = SimpleDocTemplate(str(target), pagesize=A4, leftMargin=50, rightMargin=50, topMargin=40, bottomMargin=55, title=title, author="ΣΟΥΡΡΑΣ ΔΗΜΗΤΡΙΟΣ - DUTT")
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
@@ -155,7 +160,8 @@ for slug, stem, title, current, new in (
     ("service-terms", "DUTT-Service-Terms", "Σύμβαση Όρων Παροχής", "1.6", "1.7"),
     ("consumer-charter", "DUTT-Consumer-Charter", "Χάρτης Υποχρεώσεων προς τον Χρήστη-Καταναλωτή", "1.5", "1.6"),
 ):
-    version = ("1.8" if slug == "service-terms" else "1.7") if args.larisa_release else (new if city else current)
+    version = (("1.9" if slug == "service-terms" else "1.8") if args.address_release else
+               (("1.8" if slug == "service-terms" else "1.7") if args.larisa_release else (new if city else current)))
     suffix = f"v{version}-{effective.isoformat()}" if effective else (
         "city-tariff-preview" if city else f"v{version}-2026-11-07"
     )

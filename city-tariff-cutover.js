@@ -7,12 +7,13 @@
   const current = Date.now() >= effectiveAt;
   const larisaEffectiveAt = Date.parse("2026-12-04T00:05:00Z");
   const larisaCurrent = Date.now() >= larisaEffectiveAt;
+  const addressCurrent = Date.now() >= Date.parse("2026-12-20T17:30:00+02:00");
   const url = new URL(window.location.href);
 
   if (current && !url.searchParams.has("archive")) {
     const pages = larisaCurrent ? {
-      "/service-terms.html": "/documents/service-terms-v1.8-2026-12-04.html",
-      "/consumer-charter.html": "/documents/consumer-charter-v1.7-2026-12-04.html",
+      "/service-terms.html": addressCurrent ? "/documents/service-terms-v1.9-2026-12-20.html" : "/documents/service-terms-v1.8-2026-12-04.html",
+      "/consumer-charter.html": addressCurrent ? "/documents/consumer-charter-v1.8-2026-12-20.html" : "/documents/consumer-charter-v1.7-2026-12-04.html",
       "/food-tariff.html": "/documents/food-tariff-2026-12-04.html",
     } : { "/service-terms.html": terms, "/consumer-charter.html": charter };
     const next = pages[url.pathname];
