@@ -6,7 +6,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const nav = html.match(/<nav class="nav">([\s\S]*?)<\/nav>/)[1];
 
 test('business signup has its own direct entry in the main navigation', () => {
-  assert.match(nav, /<a href="business\/" class="nav-business-signup" data-i18n="businessSignup">Business registration<\/a>/);
+  assert.match(nav, /<a href="business\/" class="nav-business-signup" data-i18n="businessSignup">Εγγραφή επιχείρησης<\/a>/);
   const ordinaryLinks = nav.match(/<div class="nav-links">([\s\S]*?)<\/div>/)[1];
   assert.doesNotMatch(ordinaryLinks, /nav-business-signup/);
   assert.match(html, /businessSignup: "Εγγραφή επιχείρησης"/);
