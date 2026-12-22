@@ -1,7 +1,7 @@
 import { RegistrationApi, RegistrationFlow, RegistrationError, registrationPayload } from './registration-client.mjs?v=web-registration-20261129';
 import { registrationAuth } from './firebase-auth.mjs?v=web-registration-20261129';
 const strings = {
-  el: { home: 'DUTT / Αρχική', accessAccount: 'Πρόσβαση λογαριασμού', title: 'Εγγραφή επιχείρησης', checking: 'Έλεγχος διαθεσιμότητας…', available: 'Νέα εταιρική εγγραφή',
+  el: { seoTitle: 'Εγγραφή επιχείρησης | Courier για επιχειρήσεις DUTT', intro: 'Η DUTT εξυπηρετεί σήμερα τη Λάρισα. Η εταιρική εγγραφή αφορά επιχειρήσεις και e-shops που θέλουν να οργανώνουν αποστολές στην ενεργή περιοχή. Η διαθεσιμότητα και η προσφορά επιβεβαιώνονται ανά αποστολή.', guide: 'Οδηγός άμεσης παράδοσης για e-shop', integrations: 'Συνδέσεις WooCommerce και custom e-shop', home: 'DUTT / Αρχική', accessAccount: 'Πρόσβαση λογαριασμού', title: 'Εγγραφή επιχείρησης', checking: 'Έλεγχος διαθεσιμότητας…', available: 'Νέα εταιρική εγγραφή',
     unavailable: 'Η εγγραφή δεν είναι διαθέσιμη αυτή τη στιγμή.', business_protection_required: 'Δεν επιβεβαιώθηκε ο έλεγχος προστασίας. Δοκιμάστε ξανά.', business: 'Στοιχεία επιχείρησης', legalName: 'Επωνυμία', afm: 'ΑΦΜ', taxOffice: 'ΔΟΥ (προαιρετικό)',
     contactName: 'Ονοματεπώνυμο εκπροσώπου', email: 'Email', phone: 'Τηλέφωνο', address: 'Φορολογική διεύθυνση', street: 'Οδός', number: 'Αριθμός', city: 'Πόλη', postalCode: 'Ταχυδρομικός κώδικας',
     credentials: 'Στοιχεία νέου λογαριασμού', password: 'Κωδικός', confirm: 'Επιβεβαίωση κωδικού', submit: 'Δημιουργία εταιρικού λογαριασμού', retry: 'Επανάληψη ίδιας αίτησης',
@@ -13,7 +13,7 @@ const strings = {
     temporarily_unavailable: 'Η καταχώριση δεν επιβεβαιώθηκε. Επαναλάβετε την ίδια αίτηση.', storage_unavailable: 'Δεν είναι διαθέσιμη η ασφαλής αποθήκευση της συνεδρίας.',
     registered: 'Η εταιρική εγγραφή καταχωρίστηκε.', pending_verification: 'Σε αναμονή επαλήθευσης', ready: 'Επαληθευμένη εγγραφή', customerUid: 'UID πελάτη', state: 'Κατάσταση',
     session: 'Η συνεδρία δεν είναι διαθέσιμη. Απαιτείται πρόσβαση στον ίδιο λογαριασμό.' },
-  en: { home: 'DUTT / Home', accessAccount: 'Account access', title: 'Business registration', checking: 'Checking availability…', available: 'New business registration',
+  en: { seoTitle: 'Business registration | DUTT courier for businesses', intro: 'DUTT currently serves Larissa. Business registration is for companies and e-shops that want to arrange shipments in the active service area. Availability and the quote are confirmed for each shipment.', guide: 'Same-day delivery guide for e-shops', integrations: 'WooCommerce and custom e-shop integrations', home: 'DUTT / Home', accessAccount: 'Account access', title: 'Business registration', checking: 'Checking availability…', available: 'New business registration',
     unavailable: 'Registration is currently unavailable.', business_protection_required: 'Protection verification failed. Try again.', business: 'Business details', legalName: 'Legal business name', afm: 'Greek VAT number', taxOffice: 'Tax office (optional)',
     contactName: 'Representative full name', email: 'Email', phone: 'Phone', address: 'Billing address', street: 'Street', number: 'Number', city: 'City', postalCode: 'Postal code',
     credentials: 'New account credentials', password: 'Password', confirm: 'Confirm password', submit: 'Create business account', retry: 'Retry the same request',
@@ -36,7 +36,7 @@ let language = 'el', available = false, checking = false, busy = false, outcome 
 try { language = localStorage.getItem('dutt_lang') === 'en' ? 'en' : 'el'; } catch { /* Storage may be disabled by the browser. */ }
 function tr(key) { return strings[language][key] || strings[language].temporarily_unavailable; }
 function render() {
-  document.documentElement.lang = language; document.title = `DUTT | ${tr('title')}`;
+  document.documentElement.lang = language; document.title = tr('seoTitle');
   document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = tr(node.dataset.i18n); });
   document.querySelectorAll('[data-lang]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === language)));
   notice.textContent = tr(checking ? 'checking' : available ? 'available' : 'unavailable');
