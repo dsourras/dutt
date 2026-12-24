@@ -34,6 +34,19 @@ test('national service information distinguishes current coverage from future ex
   assert.match(page, /χωρίς να έχει ανακοινωθεί ημερομηνία/);
 });
 
+test('homepage links to the service guide and its structured data identifies current coverage', () => {
+  const home = read('index.html');
+  const hero = home.split('<section class="section reveal" id="features">')[0];
+  assert.match(hero, /href="\/astikes-dianomes\.html"[^>]*data-i18n="heroGuide"/);
+  assert.equal((home.match(/heroGuide:/g) || []).length, 2);
+  const page = read('astikes-dianomes.html');
+  const service = JSON.parse(page.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+  assert.equal(service['@type'], 'Service');
+  assert.equal(service.areaServed.name, 'Λάρισα');
+  assert.equal(service.provider['@id'], 'https://dutt.gr/#organization');
+  assert.equal(service.url, 'https://dutt.gr/astikes-dianomes.html');
+});
+
 test('internal page and sitemap destinations exist in the release tree', () => {
   for (const file of pages) {
     for (const [, href] of read(file).matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
