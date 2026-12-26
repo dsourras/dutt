@@ -47,6 +47,14 @@ test('homepage links to the service guide and its structured data identifies cur
   assert.equal(service.url, 'https://dutt.gr/astikes-dianomes.html');
 });
 
+test('account access pages stay out of search while public business pages remain indexable', () => {
+  for (const file of ['business-access.html', 'connect/index.html']) {
+    assert.match(read(file), /<meta name="robots" content="noindex">/);
+    assert.ok(!read('sitemap.xml').includes(`https://dutt.gr/${file}`));
+  }
+  assert.doesNotMatch(read('business/index.html'), /name="robots"[^>]*noindex/i);
+});
+
 test('internal page and sitemap destinations exist in the release tree', () => {
   for (const file of pages) {
     for (const [, href] of read(file).matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
