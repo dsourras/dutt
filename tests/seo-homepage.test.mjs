@@ -38,3 +38,14 @@ test('Greek delivery information is present in the initial HTML and both languag
   assert.match(translations.el.heroText, /σήμερα στη Λάρισα/);
   assert.equal(translations.el.heroTitle1, 'Express courier');
 });
+
+test('homepage links to practical courier and e-shop guides in both languages', () => {
+  assert.ok(home.includes('href="/blog/epilogi-courier-epixeiriseis.html"'));
+  assert.ok(home.includes('href="/blog/amesi-paradosi-eshop.html"'));
+  const source = home.match(/const translations = ([\s\S]*?)\n    function setLanguage/)[1];
+  const translations = vm.runInNewContext('(' + source.trim().replace(/;$/, '') + ')');
+  for (const language of ['el', 'en']) {
+    assert.ok(translations[language].homeCourierComparison);
+    assert.ok(translations[language].homeEshopGuide);
+  }
+});
